@@ -1,13 +1,14 @@
 modLoader = "javafml"
 loaderVersion = "[47,)"
-#issueTrackerURL = ""
+issueTrackerURL = "https://github.com/UNIVOM-Group/Terrains/issues/"
 license = "Insert License Here"
 
 [[mods]]
 modId = "terrains"
 version = "${version}"
 displayName = "Terrains"
-authors = "Me!"
+authors = "MrLaCar"
+displayURL = "https://github.com/UNIVOM-Group/Terrains/"
 description = '''
 This is an example description! Tell everyone what your mod is about!
 '''
