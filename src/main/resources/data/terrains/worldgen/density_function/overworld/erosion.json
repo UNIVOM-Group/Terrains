@@ -1,0 +1,116 @@
+{
+  "type": "minecraft:flat_cache",
+  "argument": {
+    "type": "minecraft:spline",
+    "spline": {
+      "coordinate": "terrains:overworld/erosion_noise",
+      "points": [
+        {
+          "location": -0.750231,
+          "value": -0.986185,
+          "derivative": 0.0
+        },
+        {
+          "location": -0.63516,
+          "value": -0.855626,
+          "derivative": 1.156028
+        },
+        {
+          "location": -0.516621,
+          "value": -0.715953,
+          "derivative": 1.191747
+        },
+        {
+          "location": -0.420167,
+          "value": -0.599676,
+          "derivative": 1.166086
+        },
+        {
+          "location": -0.330018,
+          "value": -0.497884,
+          "derivative": 1.119683
+        },
+        {
+          "location": -0.26838,
+          "value": -0.429443,
+          "derivative": 1.100766
+        },
+        {
+          "location": -0.218493,
+          "value": -0.375,
+          "derivative": 1.621951
+        },
+        {
+          "location": -0.175248,
+          "value": -0.23848,
+          "derivative": 2.913759
+        },
+        {
+          "location": -0.136362,
+          "value": -0.133278,
+          "derivative": 2.64132
+        },
+        {
+          "location": -0.100437,
+          "value": -0.040584,
+          "derivative": 2.604701
+        },
+        {
+          "location": -0.06599,
+          "value": 0.05,
+          "derivative": 1.382116
+        },
+        {
+          "location": -0.032523,
+          "value": 0.081372,
+          "derivative": 0.96435
+        },
+        {
+          "location": -1.56E-4,
+          "value": 0.113509,
+          "derivative": 1.006541
+        },
+        {
+          "location": 0.065433,
+          "value": 0.180447,
+          "derivative": 1.05388
+        },
+        {
+          "location": 0.134685,
+          "value": 0.255893,
+          "derivative": 1.109603
+        },
+        {
+          "location": 0.214739,
+          "value": 0.346396,
+          "derivative": 1.149015
+        },
+        {
+          "location": 0.324744,
+          "value": 0.474895,
+          "derivative": 1.173239
+        },
+        {
+          "location": 0.415337,
+          "value": 0.58165,
+          "derivative": 1.18782
+        },
+        {
+          "location": 0.513098,
+          "value": 0.698708,
+          "derivative": 1.218362
+        },
+        {
+          "location": 0.63027,
+          "value": 0.844011,
+          "derivative": 1.236357
+        },
+        {
+          "location": 0.742544,
+          "value": 0.982406,
+          "derivative": 0.0
+        }
+      ]
+    }
+  }
+}

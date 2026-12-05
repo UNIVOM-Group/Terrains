@@ -1,0 +1,10 @@
+#Steepness of dry land
+>Largest height difference to the 4 neighbouring samples, 16 blocks away
+4F9A45|0-1 blocks
+B8CC4E|2-3 blocks
+E8B23C|4-7 blocks
+D9622B|8-15 blocks
+8A1F1F|16 blocks and more
+#Other
+B9D3E6|Water
+FF5A1F|Lava at the surface

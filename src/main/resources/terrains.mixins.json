@@ -1,0 +1,22 @@
+{
+  "required": true,
+  "package": "com.mrlacar.terrains.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "minVersion": "0.8",
+  "mixins": [
+    "BiomeParameterPresetAccessor",
+    "CanyonWorldCarverInvoker",
+    "CarvingContextMixin",
+    "CarvingMaskAccessor",
+    "ConfiguredWorldCarverMixin",
+    "NoiseBasedChunkGeneratorAccessor",
+    "PlacedFeatureMixin",
+    "RandomStateMixin",
+    "WorldDimensionsMixin"
+  ],
+  "client": [
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

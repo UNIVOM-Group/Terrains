@@ -1,0 +1,55 @@
+#Water
+2D5FA8|Ocean
+1E3F7A|Deep Ocean
+2E9BC4|Warm Ocean
+2A78B3|Lukewarm Ocean
+1F518C|Deep Lukewarm Ocean
+2C5294|Cold Ocean
+1D366E|Deep Cold Ocean
+7393C4|Frozen Ocean
+506B9F|Deep Frozen Ocean
+3F80DB|River
+A8C3EC|Frozen River
+#Coast
+E6D9A0|Beach
+F0EEDC|Snowy Beach
+8D8D86|Stony Shore
+B377C9|Mushroom Fields
+#Open land
+8DBE5A|Plains
+B6CD48|Sunflower Plains
+EEF3F7|Snowy Plains
+BFE0F2|Ice Spikes
+9DCC6E|Meadow
+F0A6C8|Cherry Grove
+E2CD80|Desert
+BDB35A|Savanna
+A79C4E|Savanna Plateau
+9D9A60|Windswept Savanna
+C76B2F|Badlands
+A66A3A|Wooded Badlands
+DB873F|Eroded Badlands
+4F6B4A|Swamp
+3D6B39|Mangrove Swamp
+#Forests
+3E8A3A|Forest
+62A84C|Flower Forest
+71B061|Birch Forest
+5B9C4F|Old Growth Birch Forest
+2A5925|Dark Forest
+3F6C50|Taiga
+8FB0A2|Snowy Taiga
+4E6C3F|Old Growth Pine Taiga
+395C3B|Old Growth Spruce Taiga
+2E9F2B|Jungle
+5CB442|Sparse Jungle
+70C03A|Bamboo Jungle
+5A7B56|Windswept Forest
+B7D2C5|Grove
+#Mountains
+7D8B72|Windswept Hills
+8C8C86|Windswept Gravelly Hills
+E2EAF0|Snowy Slopes
+CCDEEE|Frozen Peaks
+E9E9E9|Jagged Peaks
+A7A49D|Stony Peaks

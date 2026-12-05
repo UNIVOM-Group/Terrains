@@ -1,0 +1,18 @@
+{
+  "terrains.command.busy": "Terrains：上一个地图或检查任务还在运行。",
+  "terrains.command.not_noise": "Terrains：%s 不是噪声地形生成器。",
+  "terrains.command.too_large": "Terrains：%s × %s 个采样点太多（每边最多 %s 个），请加大采样间距。",
+  "terrains.command.progress": "Terrains：%s%%",
+  "terrains.command.failed": "Terrains：出错：%s",
+  "terrains.command.map.world": "当前维度",
+  "terrains.command.map.vanilla": "同种子的原版“默认”地形",
+  "terrains.command.map.start": "Terrains：正在绘制%1$s，中心 %2$s，%3$s × %3$s 个采样点，每 %4$s 格一个……",
+  "terrains.command.map.done": "Terrains：地图已保存到 %s",
+  "terrains.command.compare.start": "Terrains：正在把主世界与种子 %1$s 的原版“默认”地形逐方块对比，%2$s × %2$s 列，每 %3$s 格一列……",
+  "terrains.command.compare.same": "Terrains：与原版完全相同（%s）。",
+  "terrains.command.compare.different": "Terrains：与原版不同（%s），具体位置见日志。",
+  "terrains.command.check.start": "Terrains：正在检查各世界类型，并用 %s 个种子与原版对比……",
+  "terrains.command.check.progress": "Terrains 检查：%s",
+  "terrains.command.check.pass": "Terrains 检查通过。报告：%s",
+  "terrains.command.check.fail": "Terrains 检查发现 %s 个问题。报告：%s"
+}

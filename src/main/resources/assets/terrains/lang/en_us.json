@@ -1,0 +1,18 @@
+{
+  "terrains.command.busy": "Terrains: another map or check is still running.",
+  "terrains.command.not_noise": "Terrains: %s does not use a noise-based terrain generator.",
+  "terrains.command.too_large": "Terrains: %s × %s samples is too many (at most %s per side). Use a larger step.",
+  "terrains.command.progress": "Terrains: %s%%",
+  "terrains.command.failed": "Terrains: failed: %s",
+  "terrains.command.map.world": "this dimension",
+  "terrains.command.map.vanilla": "the vanilla Default for this seed",
+  "terrains.command.map.start": "Terrains: mapping %1$s around %2$s, %3$s × %3$s samples, one every %4$s blocks…",
+  "terrains.command.map.done": "Terrains: map written to %s",
+  "terrains.command.compare.start": "Terrains: comparing the overworld with the vanilla Default for seed %1$s, %2$s × %2$s columns, one every %3$s blocks…",
+  "terrains.command.compare.same": "Terrains: identical to vanilla (%s).",
+  "terrains.command.compare.different": "Terrains: differs from vanilla (%s). Examples are in the log.",
+  "terrains.command.check.start": "Terrains: checking the world presets and comparing %s seeds with vanilla…",
+  "terrains.command.check.progress": "Terrains check: %s",
+  "terrains.command.check.pass": "Terrains check passed. Report: %s",
+  "terrains.command.check.fail": "Terrains check found %s problem(s). Report: %s"
+}

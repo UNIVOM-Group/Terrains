@@ -1,0 +1,6 @@
+Before: vanilla 1.20.1 (Default world type)
+After: Terrains (Default world type)
+Terrain height. Seed 0, 32,768 x 32,768 blocks centred on (0, 0), 1 pixel = 16 blocks. Raw noise terrain: no caves carved, no trees or other features. North is up.
+Steepness. Seed 0, same area (32,768 x 32,768 blocks, 1 pixel = 16 blocks). Green = flat ground, red = steep. North is up.
+Surface biomes. Seed 0, same area as the terrain maps (32,768 x 32,768 blocks, 1 pixel = 16 blocks), shaded by the terrain. North is up.
+Surface biomes, wide view. Seed 0, 131,072 x 131,072 blocks centred on (0, 0), 1 pixel = 64 blocks. North is up.

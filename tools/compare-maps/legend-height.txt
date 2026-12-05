@@ -1,0 +1,23 @@
+#Land: ground height (y)
+3F6B34|56 and lower
+5A8F45|63 (sea level)
+74A651|66
+8DB45C|72
+B3C36B|84
+D5C67A|100
+C8A16A|120
+A7825E|145
+8B7363|175
+A8A39F|210
+D9D9D9|250
+FFFFFF|300 and higher
+#Water
+74BCE3|Shallow water
+4879AA|20 blocks deep
+1B3570|40+ blocks deep
+2BC4C9|Water above sea level
+FF5A1F|Lava at the surface
+#Notes
+>Colours blend between the listed heights.
+>Shading: light from the north-west.
+>Thin dark lines: every 16 blocks of height.
