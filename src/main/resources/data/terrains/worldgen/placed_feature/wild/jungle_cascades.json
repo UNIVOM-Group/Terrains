@@ -1,0 +1,7 @@
+{
+  "feature": "terrains:wild/jungle_cascade",
+  "placement": [
+    {"type": "minecraft:rarity_filter", "chance": 4},
+    {"type": "terrains:biome_in", "biomes": "#terrains:wild_jungle"}
+  ]
+}

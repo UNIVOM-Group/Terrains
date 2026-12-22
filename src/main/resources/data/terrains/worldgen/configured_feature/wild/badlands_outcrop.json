@@ -1,0 +1,4 @@
+{
+  "type": "terrains:rock_outcrop",
+  "config": {"rock": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:red_sandstone"}, "weight": 5}, {"data": {"Name": "minecraft:orange_terracotta"}, "weight": 3}, {"data": {"Name": "minecraft:terracotta"}, "weight": 3}, {"data": {"Name": "minecraft:brown_terracotta"}, "weight": 1}, {"data": {"Name": "minecraft:smooth_red_sandstone"}, "weight": 1}]}, "height": {"type": "minecraft:uniform", "value": {"min_inclusive": 2, "max_inclusive": 5}}, "radius": {"type": "minecraft:uniform", "value": {"min_inclusive": 1, "max_inclusive": 3}}, "moss_chance": 0.0, "carpet_chance": 0.0}
+}

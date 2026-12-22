@@ -1,0 +1,4 @@
+{
+  "type": "terrains:rock_form",
+  "config": {"form": "butte", "radius": {"type": "minecraft:uniform", "value": {"min_inclusive": 6, "max_inclusive": 9}}, "height": {"type": "minecraft:uniform", "value": {"min_inclusive": 13, "max_inclusive": 26}}, "bands": {"badlands": true}, "cover": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:red_sand"}, "weight": 5}, {"data": {"Name": "minecraft:coarse_dirt"}, "weight": 3}, {"data": {"Name": "minecraft:orange_terracotta"}, "weight": 2}]}, "cover_share": 0.7, "scree": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:red_sand"}, "weight": 4}, {"data": {"Name": "minecraft:orange_terracotta"}, "weight": 2}, {"data": {"Name": "minecraft:coarse_dirt"}, "weight": 2}, {"data": {"Name": "minecraft:red_sandstone"}, "weight": 2}]}}
+}

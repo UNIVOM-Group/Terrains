@@ -1,0 +1,90 @@
+{
+  "type": "terrains:cave_rock",
+  "config": {
+    "rules": [
+      {
+        "biome": "terrains:andesite_caves",
+        "target": { "predicate_type": "minecraft:block_match", "block": "minecraft:stone" },
+        "state": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:andesite" } }
+      },
+      {
+        "biome": "terrains:diorite_caves",
+        "target": { "predicate_type": "minecraft:block_match", "block": "minecraft:stone" },
+        "state": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:diorite" } }
+      },
+      {
+        "biome": "terrains:diorite_caves",
+        "target": { "predicate_type": "minecraft:block_match", "block": "minecraft:diorite" },
+        "state": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:calcite" } },
+        "skin": 1,
+        "patch": { "noise": "terrains:tuff_patches", "above": 0.45, "xz_scale": 2.5, "y_scale": 2.5 }
+      },
+      {
+        "biome": "terrains:granite_caves",
+        "target": { "predicate_type": "minecraft:block_match", "block": "minecraft:stone" },
+        "state": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:granite" } }
+      },
+      {
+        "biome": "terrains:tuff_caves",
+        "target": { "predicate_type": "minecraft:block_match", "block": "minecraft:deepslate" },
+        "state": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:tuff" } },
+        "patch": { "noise": "terrains:tuff_patches", "above": 0.2 }
+      },
+      {
+        "biome": "terrains:tuff_caves",
+        "target": { "predicate_type": "minecraft:block_match", "block": "minecraft:deepslate" },
+        "state": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:tuff" } },
+        "skin": 3,
+        "patch": { "noise": "terrains:tuff_tunnels", "above": 0.0 }
+      },
+      {
+        "biome": "terrains:sandstone_caves",
+        "target": { "predicate_type": "minecraft:block_match", "block": "minecraft:stone" },
+        "state": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:sandstone" } },
+        "skin": 2
+      },
+      {
+        "biome": "terrains:sandstone_caves",
+        "target": { "predicate_type": "minecraft:block_match", "block": "minecraft:sandstone" },
+        "state": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:sand" } },
+        "face": "floor"
+      },
+      {
+        "biome": "terrains:underground_oasis",
+        "target": { "predicate_type": "minecraft:block_match", "block": "minecraft:stone" },
+        "state": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:sandstone" } },
+        "skin": 1
+      },
+      {
+        "biome": "terrains:underground_oasis",
+        "target": { "predicate_type": "minecraft:block_match", "block": "minecraft:sandstone" },
+        "state": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:sand" } },
+        "face": "floor"
+      },
+      {
+        "biome": "terrains:magma_depths",
+        "target": { "predicate_type": "minecraft:block_match", "block": "minecraft:deepslate" },
+        "state": { "type": "minecraft:simple_state_provider", "state": { "Name": "minecraft:magma_block" } },
+        "face": "floor",
+        "patch": { "noise": "terrains:tuff_patches", "above": 0.1, "xz_scale": 3.0, "y_scale": 3.0 }
+      },
+      {
+        "biome": "terrains:magma_depths",
+        "target": { "predicate_type": "minecraft:block_match", "block": "minecraft:deepslate" },
+        "state": {
+          "type": "minecraft:noise_provider",
+          "seed": 7213,
+          "noise": { "firstOctave": -4, "amplitudes": [1.0] },
+          "scale": 1.0,
+          "states": [
+            { "Name": "minecraft:blackstone" },
+            { "Name": "minecraft:basalt", "Properties": { "axis": "y" } },
+            { "Name": "minecraft:basalt", "Properties": { "axis": "y" } },
+            { "Name": "minecraft:blackstone" }
+          ]
+        },
+        "skin": 2
+      }
+    ]
+  }
+}

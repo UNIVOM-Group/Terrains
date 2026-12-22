@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "terrains:block/travertine"
+      },
+      {
+        "model": "terrains:block/travertine",
+        "y": 90
+      },
+      {
+        "model": "terrains:block/travertine",
+        "y": 180
+      },
+      {
+        "model": "terrains:block/travertine",
+        "y": 270
+      }
+    ]
+  }
+}

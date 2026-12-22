@@ -1,0 +1,15 @@
+{
+  "type": "terrains:ground_patch",
+  "config": {
+    "biomes": "#terrains:wild_desert",
+    "patch_size": 14,
+    "channel": 76,
+    "ragged": 0.4,
+    "patch": "heath",
+    "replace": ["minecraft:sand", "minecraft:sandstone"],
+    "patches": [
+      {"state": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:gravel"}, "weight": 5}, {"data": {"Name": "minecraft:andesite"}, "weight": 2}, {"data": {"Name": "minecraft:tuff"}, "weight": 1}, {"data": {"Name": "minecraft:sandstone"}, "weight": 2}]}, "threshold": 0.02},
+      {"state": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:sandstone"}, "weight": 3}, {"data": {"Name": "minecraft:coarse_dirt"}, "weight": 2}]}, "threshold": 0.15}
+    ]
+  }
+}

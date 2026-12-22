@@ -1,0 +1,22 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:cache_2d",
+      "argument": {
+        "type": "terrains:desert",
+        "output": "canyon_biome",
+        "noise": "terrains:desert",
+        "temperature": "terrains:overworld/temperature",
+        "vegetation": "terrains:overworld/vegetation",
+        "continents": "terrains:overworld/continents",
+        "erosion": "terrains:overworld/erosion",
+        "ridges": "terrains:overworld/ridges",
+        "flatness": "terrains:overworld/flatness",
+        "base": "terrains:overworld/base_offset",
+        "volcano": "terrains:overworld/volcano_reach"
+      }
+    }
+  }
+}

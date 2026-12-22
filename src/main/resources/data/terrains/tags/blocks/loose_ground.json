@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "terrains:volcanic_ash",
+    "terrains:black_sand",
+    "terrains:glacial_till",
+    "terrains:coral_sand",
+    "terrains:orange_microbial_mat",
+    "terrains:yellow_microbial_mat",
+    "terrains:green_microbial_mat",
+    "terrains:brown_microbial_mat"
+  ]
+}

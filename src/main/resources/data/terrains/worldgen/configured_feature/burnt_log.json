@@ -1,0 +1,4 @@
+{
+  "type": "terrains:fallen_log",
+  "config": {"log": {"type": "minecraft:simple_state_provider", "state": {"Name": "terrains:charred_log", "Properties": {"axis": "y"}}}, "length": {"type": "minecraft:uniform", "value": {"min_inclusive": 3, "max_inclusive": 7}}, "stump_chance": 0.5, "moss_chance": 0.0}
+}

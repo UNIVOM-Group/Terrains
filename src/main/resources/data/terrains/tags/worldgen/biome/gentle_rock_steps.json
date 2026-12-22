@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "#terrains:wild_flat",
+    "#terrains:wild_jungle"
+  ]
+}

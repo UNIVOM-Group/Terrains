@@ -1,8 +1,17 @@
 package com.mrlacar.terrains.tools;
 
 import com.mrlacar.terrains.Terrains;
+import com.mrlacar.terrains.worldgen.OpenSky;
 import com.mrlacar.terrains.worldgen.TerrainOpenings;
+import com.mrlacar.terrains.worldgen.crater.CraterField;
+import com.mrlacar.terrains.worldgen.desert.DesertField;
+import com.mrlacar.terrains.worldgen.glacier.GlacierField;
+import com.mrlacar.terrains.worldgen.island.IslandField;
+import com.mrlacar.terrains.worldgen.karst.KarstField;
+import com.mrlacar.terrains.worldgen.volcano.VolcanoField;
 import it.unimi.dsi.fastutil.HashCommon;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.shorts.ShortList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
@@ -10,8 +19,14 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.ProtoChunk;
+import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
 import javax.annotation.Nullable;
@@ -22,34 +37,22 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.SplittableRandom;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ForkJoinPool;
 import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 import java.util.stream.IntStream;
 
-/**
- * Measures phase 3 (old-style caves, canyons, surface lava lakes) offline, on whole chunks generated like world
- * generation up to the carvers ({@link CarvedChunks}). Three variants of the same places:
- * <ul>
- *   <li><b>Terrains</b>: the Terrains Default as it generates, phase 3 hooks included;</li>
- *   <li><b>T+vc</b>: the same terrain carved the vanilla way (shows what the hooks change);</li>
- *   <li><b>vanilla</b>: vanilla's Default.</li>
- * </ul>
- * A carver opens the surface of a dry column when the ground ends up 2 or more blocks lower, or under water or lava
- * (a flooded hole: the "puddles" of the plan). Old caves are carved first, then canyons, so each opening is put down to
- * one of them; the order does not change which blocks end up carved.
- */
 final class CarvingMetrics {
-    /** Ground this much lower after carving: the carvers opened the surface (as for noise caves in TerrainMetrics). */
     private static final int OPENING_DROP = 2;
-    /** Open blocks at least this far below the ground count as deep underground. */
     private static final int DEEP = 12;
     private static final int PATCH_CHUNKS = 3;
-    /** Climate is sampled once per 4 x 4 columns. */
     private static final int GRID = 4;
     private static final int NONE = GeneratorProbe.NONE;
     private static final float FULLY_FLAT_FROM = 0.99f;
 
-    // Column groups: the erosion bands of TerrainMetrics (0 to 2), the coast, then flatness classes (Terrains only).
     private static final int MOUNTAINS = TerrainMetrics.MOUNTAINS;
     private static final int HILLS = TerrainMetrics.HILLS;
     private static final int FLAT = TerrainMetrics.FLAT;
@@ -66,25 +69,31 @@ final class CarvingMetrics {
     private static final int VANILLA = 2;
     private static final int VARIANTS = 3;
 
-    /** Where a canyon cuts the ground: the erosion bands, then the sea floor. */
     private static final int SEA = 3;
     private static final String[] PLACE_NAMES = {"mountains", "hills, plateaus", "flat land", "sea floor"};
     private static final String[] FLATNESS_CLASSES = {"fully flat (0.99+)", "partly flat", "not flat (0)"};
-    /** Kinds of sampled canyons: kept, moved, and left alone although they come within this many blocks of cutting. */
     private static final int KEPT = 0;
     private static final int MOVED = 1;
     private static final int NEAR = 2;
     private static final int NEAR_SURFACE = 8;
 
-    /** Timing variants: the three above plus the hooks making vanilla's decisions (their fixed cost). */
     private static final String[] TIMING_NAMES = {"Terrains", "T, hooks with vanilla's decisions", "T+vc", "vanilla"};
-    private static final String[] STEPS = {"biomes", "noise", "surface", "carvers"};
+    private static final String[] STEPS = {"biomes", "noise", "surface", "carvers", "features"};
+    private static final int TIMED_AREAS = 4;
+    private static final int COST_PLACES = 120;
+    private static final int COST_WARM = 24;
+    private static final int COST_THREADS = 8;
+    private static final int COST_STARTS = 19;
+    private static final int COST_RADIUS = 1200;
+    private static final int FEATURE_LINES = 14;
+    private static final int SKY_AREAS = 6;
 
     private static final int LAVA_POINTS = 40_000;
     private static final int LAVA_RADIUS = 20_000;
-    /** Ground test: differences up to this counted one by one, beyond in two overflow buckets. */
     private static final int GROUND_RANGE = 8;
     private static final int GROUND_SEARCH = 24;
+    private static final int MEMO_COLUMNS = 10_000;
+    private static final int MEMO_HEIGHTS = 4;
 
     private CarvingMetrics() {
     }
@@ -94,7 +103,7 @@ final class CarvingMetrics {
                 .createWorldDimensions().overworld();
         ChunkGenerator vanillaGenerator = GeneratorProbe.vanillaDefault(access);
         LevelHeightAccessor heights = GeneratorProbe.overworldHeights(access);
-        int patches = quick ? 80 : 200;
+        int patches = 720;
         int censusRadius = quick ? 160 : 256;
         int samplesPerSeed = quick ? 12 : 15;
         int groundChunks = quick ? 32 : 64;
@@ -112,7 +121,8 @@ final class CarvingMetrics {
                     access, seed, heights);
             CarvedChunks vanilla = new CarvedChunks(GeneratorProbe.create("vanilla Default", vanillaGenerator, access, seed, heights),
                     access, seed, heights);
-            perSeed[s] = openings(terrains, vanilla, seed, patches, label, progress);
+            Land land = Land.terrains(access, terrains.probe(), seed);
+            perSeed[s] = openings(terrains, vanilla, land, seed, patches, label, progress);
             for (int v = 0; v < VARIANTS; v++) {
                 total[v].add(perSeed[s][v]);
             }
@@ -121,18 +131,16 @@ final class CarvingMetrics {
             progress.accept(label + ": canyons with real blocks");
             validation.add(validate(terrains, seedCensus.samples(samplesPerSeed, 4 * samplesPerSeed)));
             progress.accept(label + ": lava lakes and ground test");
-            lava.add(lava(terrains, seed));
+            lava.add(lava(terrains, land, seed));
             ground.add(ground(access, terrains, seed, groundChunks));
+            ground.memoPoints += (1L + MEMO_HEIGHTS) * MEMO_COLUMNS;
+            ground.memoDiffers += memoDiffers(access, terrains, seed);
         }
         progress.accept("timing (one thread)");
         Timing timing = timing(access, terrainsGenerator, vanillaGenerator, heights, seeds[0], quick ? 8 : 12);
         return report(seeds, patches, censusRadius, total, perSeed, census, validation, lava, ground, timing);
     }
 
-    // ------------------------------------------------------------------------------------------------------------
-    // Surface openings
-
-    /** Per group: dry columns, openings by carver, flooded holes and carved space deep down. */
     private static final class Tally {
         final long[] columns = new long[GROUPS];
         final long[] dry = new long[GROUPS];
@@ -189,15 +197,16 @@ final class CarvingMetrics {
         }
     }
 
-    /** Whether a dry column was opened: its ground is 2+ blocks lower, gone, or under fluid. */
     private static boolean opened(ChunkSampler.Columns before, ChunkSampler.Columns after, int index) {
         int ground = after.ground()[index];
         return after.wet(index) || ground == NONE || ground <= before.ground()[index] - OPENING_DROP;
     }
 
-    private static Tally[] openings(CarvedChunks terrains, CarvedChunks vanilla, long seed, int count, String label, Consumer<String> progress) {
+    private static Tally[] openings(CarvedChunks terrains, CarvedChunks vanilla, Land land, long seed, int count, String label,
+                                    Consumer<String> progress) {
         int[][] patches = TerrainMetrics.patchChunks(terrains.probe(), seed, count);
         TerrainOpenings.World world = terrains.openings();
+        Land vanillaLand = Land.vanilla(vanilla.probe());
         Tally[] result = Tally.variants();
         Parallel.forEachRow(patches.length, p -> {
             Tally[] local = Tally.variants();
@@ -207,11 +216,11 @@ final class CarvingMetrics {
                 for (int dx = 0; dx < PATCH_CHUNKS; dx++) {
                     int chunkX = patches[p][0] + dx;
                     int chunkZ = patches[p][1] + dz;
-                    int[] terrainsGroups = groups(terrains.probe(), world, chunkX, chunkZ);
+                    int[] terrainsGroups = groups(land, world, chunkX, chunkZ);
                     measure(terrains, terrainsStarts, CarvedChunks.Carving.HOOKED, chunkX, chunkZ, terrainsGroups, local[TERRAINS]);
                     measure(terrains, terrainsStarts, CarvedChunks.Carving.DIRECT, chunkX, chunkZ, terrainsGroups,
                             local[TERRAINS_VANILLA_CARVERS]);
-                    measure(vanilla, vanillaStarts, CarvedChunks.Carving.DIRECT, chunkX, chunkZ, groups(vanilla.probe(), null, chunkX, chunkZ),
+                    measure(vanilla, vanillaStarts, CarvedChunks.Carving.DIRECT, chunkX, chunkZ, groups(vanillaLand, null, chunkX, chunkZ),
                             local[VANILLA]);
                 }
             }
@@ -222,14 +231,13 @@ final class CarvingMetrics {
         return result;
     }
 
-    /** Group of each column: band in [0, 256), flatness class in [256, 512) (-1 without flatness). */
-    private static int[] groups(GeneratorProbe probe, @Nullable TerrainOpenings.World world, int chunkX, int chunkZ) {
+    private static int[] groups(Land land, @Nullable TerrainOpenings.World world, int chunkX, int chunkZ) {
         int[] groups = new int[512];
         for (int cellZ = 0; cellZ < 16; cellZ += GRID) {
             for (int cellX = 0; cellX < 16; cellX += GRID) {
                 int x = chunkX * 16 + cellX + GRID / 2;
                 int z = chunkZ * 16 + cellZ + GRID / 2;
-                int band = probe.continentalness(x, z) < TerrainMetrics.INLAND_FROM ? COAST : TerrainMetrics.band(probe.erosion(x, z));
+                int band = group(land, x, z);
                 int flat = world == null ? -1 : flatnessGroup(world.flatness(x, z));
                 for (int dz = 0; dz < GRID; dz++) {
                     for (int dx = 0; dx < GRID; dx++) {
@@ -265,16 +273,12 @@ final class CarvingMetrics {
         }
     }
 
-    // ------------------------------------------------------------------------------------------------------------
-    // Canyon census
-
     private record Sample(long order, long start, TerrainOpenings.Outcome outcome, int place, long[] chunks) {
     }
 
     private static final class Census {
         long startChunks;
         long canyons;
-        /** Canyons the plan calls cutting while the ground test finds no cut, or the other way round (must be 0). */
         long mismatches;
         final long[] cutting = new long[4];
         final long[] kept = new long[4];
@@ -286,11 +290,17 @@ final class CarvingMetrics {
         long moved;
         final long[] drops = new long[TerrainOpenings.CANYON_MAX_DROP + 1];
         long stillCutting;
-        /** Canyons left alone that would cut the ground if they were {@value #NEAR_SURFACE} blocks higher (on land: not the sea floor). */
         long nearSurface;
         long nearSurfaceLand;
         long plans;
         long planNanos;
+        final long[] drawn = new long[3];
+        final long[] demoted = new long[3];
+        final long[] belowFloor = new long[3];
+        final IntArrayList[] heights = {new IntArrayList(), new IntArrayList(), new IntArrayList()};
+        final IntArrayList[] bottoms = {new IntArrayList(), new IntArrayList(), new IntArrayList()};
+        final IntArrayList shrunkHeights = new IntArrayList();
+        final IntArrayList shrunkBottoms = new IntArrayList();
         final List<Sample> found = new ArrayList<>();
 
         synchronized void add(Census other) {
@@ -315,15 +325,20 @@ final class CarvingMetrics {
                 drops[i] += other.drops[i];
             }
             stillCutting += other.stillCutting;
+            for (int i = 0; i < 3; i++) {
+                drawn[i] += other.drawn[i];
+                demoted[i] += other.demoted[i];
+                belowFloor[i] += other.belowFloor[i];
+                heights[i].addAll(other.heights[i]);
+                bottoms[i].addAll(other.bottoms[i]);
+            }
+            shrunkHeights.addAll(other.shrunkHeights);
+            shrunkBottoms.addAll(other.shrunkBottoms);
             plans += other.plans;
             planNanos += other.planNanos;
             found.addAll(other.found);
         }
 
-        /**
-         * A fixed pseudo-random choice of canyons on land: up to {@code each} kept and moved, and up to {@code nearEach}
-         * left alone near the surface.
-         */
         List<Sample> samples(int each, int nearEach) {
             List<Sample> sorted = new ArrayList<>(found);
             sorted.sort(Comparator.comparingLong(Sample::order));
@@ -371,15 +386,29 @@ final class CarvingMetrics {
                     TerrainOpenings.Canyon canyon = started.canyon();
                     int salt = world.salt(started.carver());
                     TerrainOpenings.CanyonPlan plan = world.plan(canyon, started.config(), context, start, salt);
-                    List<BlockPos> cuts = world.cuts(canyon, started.config(), genDepth, 0);
+                    List<BlockPos> cuts = world.cuts(plan.shaped(), started.config(), genDepth, 0);
                     local.canyons++;
+                    local.drawn[plan.drawn().ordinal()]++;
+                    TerrainOpenings.Extent extent = TerrainOpenings.extent(plan.carved(), started.config(), genDepth);
+                    if (plan.size() != plan.drawn()) {
+                        local.demoted[plan.drawn().ordinal()]++;
+                    } else if (plan.size() == TerrainOpenings.Size.DEEP && plan.outcome() == TerrainOpenings.Outcome.MOVED) {
+                        local.shrunkHeights.add(extent.height());
+                        local.shrunkBottoms.add(extent.bottom());
+                    } else {
+                        local.heights[plan.size().ordinal()].add(extent.height());
+                        local.bottoms[plan.size().ordinal()].add(extent.bottom());
+                    }
+                    if (extent.bottom() < TerrainOpenings.CANYON_FLOOR) {
+                        local.belowFloor[plan.size().ordinal()]++;
+                    }
                     boolean cutting = plan.outcome() != TerrainOpenings.Outcome.UNDERGROUND;
                     if (cutting == cuts.isEmpty()) {
                         local.mismatches++;
                     }
                     long order = HashCommon.mix(start.toLong() * 31 + salt);
                     if (!cutting) {
-                        List<BlockPos> near = world.cuts(canyon, started.config(), genDepth, -NEAR_SURFACE);
+                        List<BlockPos> near = world.cuts(plan.shaped(), started.config(), genDepth, -NEAR_SURFACE);
                         if (!near.isEmpty()) {
                             int place = place(probe, near);
                             local.nearSurface++;
@@ -408,7 +437,7 @@ final class CarvingMetrics {
                     } else {
                         local.moved++;
                         local.drops[Mth.clamp(plan.drop(), 0, TerrainOpenings.CANYON_MAX_DROP)]++;
-                        if (!world.cuts(canyon, started.config(), genDepth, plan.drop()).isEmpty()) {
+                        if (!world.cuts(plan.carved(), started.config(), genDepth, 0).isEmpty()) {
                             local.stillCutting++;
                         }
                     }
@@ -426,6 +455,11 @@ final class CarvingMetrics {
         return positions.stream().mapToLong(pos -> ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4)).distinct().toArray();
     }
 
+    private static int group(Land land, int x, int z) {
+        DensityFunction.SinglePointContext point = new DensityFunction.SinglePointContext(x, 0, z);
+        return land.continentalness(point) < land.inlandFrom() ? COAST : TerrainMetrics.band(land.erosion(point));
+    }
+
     private static int kind(TerrainOpenings.Outcome outcome) {
         return switch (outcome) {
             case KEPT -> KEPT;
@@ -434,7 +468,6 @@ final class CarvingMetrics {
         };
     }
 
-    /** Flattest place where a canyon cuts the ground: flat land, then hills, then mountains, then the sea floor. */
     private static int place(GeneratorProbe probe, List<BlockPos> cuts) {
         int best = SEA;
         int bestRank = 0;
@@ -450,21 +483,17 @@ final class CarvingMetrics {
         return best;
     }
 
-    // ------------------------------------------------------------------------------------------------------------
-    // Canyons with real blocks
-
     private static final class Validation {
         final long[] canyons = new long[3];
         final long[] chunks = new long[3];
-        final long[] vanillaOpenings = new long[3];
+        final long[] unmovedOpenings = new long[3];
         final long[] terrainsOpenings = new long[3];
-        /** Canyons that open at least one column when carved the vanilla way. */
         final long[] opening = new long[3];
 
         synchronized void add(int kind, int chunkCount, long vanilla, long terrains) {
             canyons[kind]++;
             chunks[kind] += chunkCount;
-            vanillaOpenings[kind] += vanilla;
+            unmovedOpenings[kind] += vanilla;
             terrainsOpenings[kind] += terrains;
             if (vanilla > 0) {
                 opening[kind]++;
@@ -475,17 +504,13 @@ final class CarvingMetrics {
             for (int k = 0; k < 3; k++) {
                 canyons[k] += other.canyons[k];
                 chunks[k] += other.chunks[k];
-                vanillaOpenings[k] += other.vanillaOpenings[k];
+                unmovedOpenings[k] += other.unmovedOpenings[k];
                 terrainsOpenings[k] += other.terrainsOpenings[k];
                 opening[k] += other.opening[k];
             }
         }
     }
 
-    /**
-     * Carves each sampled canyon alone (no other carver) in the chunks where it cuts the ground, or would cut it from
-     * {@value #NEAR_SURFACE} blocks higher, the vanilla way and the Terrains way.
-     */
     private static Validation validate(CarvedChunks chunks, List<Sample> samples) {
         Validation validation = new Validation();
         Parallel.forEachRow(samples.size(), i -> {
@@ -496,7 +521,7 @@ final class CarvingMetrics {
             for (long packed : sample.chunks()) {
                 int chunkX = ChunkPos.getX(packed);
                 int chunkZ = ChunkPos.getZ(packed);
-                vanilla += canyonOpenings(chunks, starts, CarvedChunks.Carving.DIRECT, sample.start(), chunkX, chunkZ);
+                vanilla += canyonOpenings(chunks, starts, CarvedChunks.Carving.UNMOVED, sample.start(), chunkX, chunkZ);
                 terrains += canyonOpenings(chunks, starts, CarvedChunks.Carving.HOOKED, sample.start(), chunkX, chunkZ);
             }
             validation.add(kind(sample.outcome()), sample.chunks().length, vanilla, terrains);
@@ -519,9 +544,6 @@ final class CarvingMetrics {
         return opened;
     }
 
-    // ------------------------------------------------------------------------------------------------------------
-    // Surface lava lakes
-
     private static final class Lava {
         final long[] points = new long[GROUPS];
         final long[] kept = new long[GROUPS];
@@ -538,8 +560,7 @@ final class CarvingMetrics {
         }
     }
 
-    /** The lava-lake filter at random land points: what share of surface lava lakes each kind of land keeps. */
-    private static Lava lava(CarvedChunks chunks, long seed) {
+    private static Lava lava(CarvedChunks chunks, Land land, long seed) {
         TerrainOpenings.World world = chunks.openings();
         GeneratorProbe probe = chunks.probe();
         SplittableRandom random = new SplittableRandom(seed ^ 0x1A7A_1A7EL);
@@ -549,13 +570,11 @@ final class CarvingMetrics {
             xs[i] = random.nextInt(-LAVA_RADIUS, LAVA_RADIUS);
             zs[i] = random.nextInt(-LAVA_RADIUS, LAVA_RADIUS);
         }
-        // Per point: band, flatness class and whether the lake is kept, packed; -1 for the sea.
         int[] results = IntStream.range(0, LAVA_POINTS).parallel().map(i -> {
-            double continentalness = probe.continentalness(xs[i], zs[i]);
-            if (continentalness < TerrainMetrics.OCEAN_BELOW) {
+            if (probe.continentalness(xs[i], zs[i]) < TerrainMetrics.OCEAN_BELOW) {
                 return -1;
             }
-            int band = continentalness < TerrainMetrics.INLAND_FROM ? COAST : TerrainMetrics.band(probe.erosion(xs[i], zs[i]));
+            int band = group(land, xs[i], zs[i]);
             int flat = flatnessGroup(world.flatness(xs[i], zs[i]));
             boolean kept = world.keepSurfaceLavaLake(new BlockPos(xs[i], 64, zs[i]));
             return band | flat << 4 | (kept ? 1 << 8 : 0);
@@ -574,12 +593,10 @@ final class CarvingMetrics {
         return lava;
     }
 
-    // ------------------------------------------------------------------------------------------------------------
-    // Ground test of the canyon plans
-
     private static final class Ground {
+        long memoPoints;
+        long memoDiffers;
         long columns;
-        /** Index GROUND_RANGE + 1 + difference; 0 for lower than the range, last for higher. */
         final long[] byDifference = new long[2 * GROUND_RANGE + 3];
         long sum;
 
@@ -606,10 +623,6 @@ final class CarvingMetrics {
         }
     }
 
-    /**
-     * The canyon plans find the ground from single samples of the terrain body; world generation interpolates the
-     * terrain between samples 4 x 8 x 4 blocks apart. Compares the two tops of the cave-free ground.
-     */
     private static Ground ground(RegistryAccess access, CarvedChunks chunks, long seed, int count) {
         TerrainOpenings.World world = chunks.openings();
         NoiseBasedChunkGenerator caveFree = Densities.caveFree(access, chunks.probe().generator(), Terrains.MOD_ID);
@@ -636,16 +649,28 @@ final class CarvingMetrics {
         return ground;
     }
 
-    // ------------------------------------------------------------------------------------------------------------
-    // Speed
+    private static long memoDiffers(RegistryAccess access, CarvedChunks chunks, long seed) {
+        TerrainOpenings.World world = chunks.openings();
+        NoiseGeneratorSettings settings = chunks.probe().generator().generatorSettings().value();
+        DensityFunction ground = Densities.wired(access, settings, Densities.decode(access, "\"terrains:overworld/sloped_cheese\""), seed);
+        DensityFunction flatness = Densities.wired(access, settings, Densities.decode(access, "\"terrains:overworld/flatness\""), seed);
+        return IntStream.range(0, MEMO_COLUMNS).parallel().mapToLong(i -> {
+            SplittableRandom random = new SplittableRandom(seed ^ (i + 1) * 0x9E3779B97F4A7C15L);
+            int x = random.nextInt(-20_000, 20_000);
+            int z = random.nextInt(-20_000, 20_000);
+            float plain = (float) Mth.clamp(flatness.compute(new DensityFunction.SinglePointContext(x, 0, z)), 0, 1);
+            long differ = world.flatness(x, z) == plain ? 0 : 1;
+            for (int k = 0; k < MEMO_HEIGHTS; k++) {
+                int y = random.nextInt(30, 150);
+                boolean solid = ground.compute(new DensityFunction.SinglePointContext(x, y, z)) > 0;
+                differ += world.groundTop(x, z, y, y) == y == solid ? 0 : 1;
+            }
+            return differ;
+        }).sum();
+    }
 
-    /** Milliseconds per chunk of each timing variant and step (biomes, noise, surface, carvers). */
-    /**
-     * {@code medians}: per variant the biome step's mean (it is timed per square), the medians over the chunks of the
-     * other steps, and last the whole chunk (the biome mean plus the median of the chunks' noise + surface + carvers).
-     */
     private record Timing(long seed, int size, int areas, double[][] millis, double[][] medians, long plans, double planMillis,
-                          double flatnessMicros, double groundMicros) {
+                          double flatnessMicros, double groundMicros, List<String> features, Sites sites, SkyCheck sky) {
         double chunk(int variant) {
             double sum = 0;
             for (double step : millis[variant]) {
@@ -655,12 +680,6 @@ final class CarvingMetrics {
         }
     }
 
-    /**
-     * One thread. Squares of neighbouring chunks, the way a pre-generator walks them; each chunk is made by every
-     * variant in turn (order rotating): first the biome step for the square and a ring around it, then noise, surface
-     * (reading the neighbours' biomes like world generation's region) and carvers, chunk by chunk. Fresh random states,
-     * so canyon plans are made as a new world makes them. The carver lists of start chunks are looked up beforehand.
-     */
     private static Timing timing(RegistryAccess access, ChunkGenerator terrainsGenerator, ChunkGenerator vanillaGenerator,
                                  LevelHeightAccessor heights, long seed, int size) {
         CarvedChunks terrains = new CarvedChunks(GeneratorProbe.create("Terrains Default", terrainsGenerator, access, seed, heights),
@@ -670,48 +689,397 @@ final class CarvingMetrics {
         CarvedChunks[] generators = {terrains, terrains, terrains, vanilla};
         CarvedChunks.Carving[] carvings = {CarvedChunks.Carving.HOOKED, CarvedChunks.Carving.VANILLA_DECISIONS, CarvedChunks.Carving.DIRECT,
                 CarvedChunks.Carving.DIRECT};
-        int[][] spots = TerrainMetrics.patchChunks(terrains.probe(), seed ^ 0x71AE_5EEDL, 3);
-        timeArea(generators, carvings, spots[2], 3, null, null, 0);
+        Decorator[] decorators = {new Decorator(terrainsGenerator, access), new Decorator(terrainsGenerator, access),
+                new Decorator(terrainsGenerator, access), new Decorator(vanillaGenerator, access)};
+        SkyCheck sky = skyCheck(terrains, seed, SKY_AREAS, size / 2);
+        int[][] spots = TerrainMetrics.patchChunks(terrains.probe(), seed ^ 0x71AE_5EEDL, TIMED_AREAS + 1);
+        timeArea(generators, carvings, decorators, access, seed, spots[TIMED_AREAS], size, null, null, 0);
         TerrainOpenings.World world = terrains.openings();
         long plansBefore = world.plansMade();
         long nanosBefore = world.planNanos();
         long[][] nanos = new long[TIMING_NAMES.length][STEPS.length];
-        int areas = 2;
+        int areas = TIMED_AREAS;
         int chunks = areas * size * size;
-        // Per variant, step and chunk; the biome step (0) is timed per square and stays empty here.
+        for (Decorator decorator : decorators) {
+            decorator.timeFeatures(true);
+        }
         long[][][] perChunk = new long[TIMING_NAMES.length][STEPS.length][chunks];
+        Sites sites = new Sites(terrains.probe().random());
         for (int area = 0; area < areas; area++) {
-            timeArea(generators, carvings, spots[area], size, nanos, perChunk, area * size * size);
+            sites.warm(spots[area], size);
+            timeArea(generators, carvings, decorators, access, seed, spots[area], size, nanos, perChunk, area * size * size);
         }
         double[][] millis = new double[TIMING_NAMES.length][STEPS.length];
         double[][] medians = new double[TIMING_NAMES.length][STEPS.length + 1];
         for (int v = 0; v < TIMING_NAMES.length; v++) {
             for (int step = 0; step < STEPS.length; step++) {
                 millis[v][step] = nanos[v][step] / 1e6 / chunks;
-                medians[v][step] = step == 0 ? millis[v][0] : median(perChunk[v][step]) / 1e6;
+                medians[v][step] = median(perChunk[v][step]) / 1e6;
             }
             long[] totals = new long[chunks];
             for (int i = 0; i < chunks; i++) {
-                totals[i] = perChunk[v][1][i] + perChunk[v][2][i] + perChunk[v][3][i];
+                for (int step = 0; step < STEPS.length; step++) {
+                    totals[i] += perChunk[v][step][i];
+                }
             }
-            medians[v][STEPS.length] = millis[v][0] + median(totals) / 1e6;
+            medians[v][STEPS.length] = median(totals) / 1e6;
         }
         long plans = world.plansMade() - plansBefore;
         double planMillis = plans == 0 ? 0 : (world.planNanos() - nanosBefore) / 1e6 / plans;
-        // The functions behind the decisions, one call at a time.
         SplittableRandom random = new SplittableRandom(seed);
         long begin = System.nanoTime();
         for (int i = 0; i < 20_000; i++) {
-            world.flatness(random.nextInt(-20_000, 20_000), random.nextInt(-20_000, 20_000));
+            int[] spot = spots[i % areas];
+            world.flatness(spot[0] * 16 + random.nextInt(-16 * size, 16 * size), spot[1] * 16 + random.nextInt(-16 * size, 16 * size));
         }
         double flatnessMicros = (System.nanoTime() - begin) / 1e3 / 20_000;
         begin = System.nanoTime();
         for (int i = 0; i < 20_000; i++) {
             int y = random.nextInt(0, 120);
-            world.groundTop(random.nextInt(-20_000, 20_000), random.nextInt(-20_000, 20_000), y, y);
+            int[] spot = spots[i % areas];
+            world.groundTop(spot[0] * 16 + random.nextInt(-16 * size, 16 * size), spot[1] * 16 + random.nextInt(-16 * size, 16 * size), y, y);
         }
         double groundMicros = (System.nanoTime() - begin) / 1e3 / 20_000;
-        return new Timing(seed, size, areas, millis, medians, plans, planMillis, flatnessMicros, groundMicros);
+        return new Timing(seed, size, areas, millis, medians, plans, planMillis, flatnessMicros, groundMicros,
+                featureLines(decorators[0].timings(), decorators[3].timings(), chunks), sites, sky);
+    }
+
+    static String cost(RegistryAccess access, long[] seeds, Consumer<String> progress) {
+        long start = System.nanoTime();
+        LandformChecks checks = new LandformChecks();
+        ChunkGenerator terrains = access.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL).createWorldDimensions().overworld();
+        ChunkGenerator vanilla = GeneratorProbe.vanillaDefault(access);
+        LevelHeightAccessor heights = GeneratorProbe.overworldHeights(access);
+        Decorator[] decorators = {new Decorator(terrains, access), new Decorator(vanilla, access)};
+        double[][][] times = new double[2][COST_PLACES * seeds.length][];
+        double surveys = 0;
+        for (int s = 0; s < seeds.length; s++) {
+            long seed = seeds[s];
+            CarvedChunks[] chunks = {new CarvedChunks(GeneratorProbe.create("Terrains Default", terrains, access, seed, heights), access, seed, heights),
+                    new CarvedChunks(GeneratorProbe.create("vanilla Default", vanilla, access, seed, heights), access, seed, heights)};
+            int[][] places = costPlaces(chunks, seed, COST_WARM + COST_PLACES);
+            Sites[] sites = new Sites[places.length];
+            inWorkers(places.length, i -> {
+                sites[i] = new Sites(chunks[0].probe().random());
+                sites[i].warm(places[i], 1);
+            });
+            for (Sites site : sites) {
+                surveys += site.perChunk() / sites.length / seeds.length;
+            }
+            progress.accept("seed " + seed + ": " + places.length + " places chosen");
+            inWorkers(COST_WARM, i -> {
+                for (int v = 0; v < 2; v++) {
+                    costAt(chunks[v], decorators[v], access, seed, places[i]);
+                }
+            });
+            if (s == 0) {
+                for (Decorator decorator : decorators) {
+                    decorator.timeFeatures(true);
+                }
+            }
+            int from = s * COST_PLACES;
+            inWorkers(COST_PLACES, i -> {
+                for (int k = 0; k < 2; k++) {
+                    int v = (i + k) % 2;
+                    times[v][from + i] = costAt(chunks[v], decorators[v], access, seed, places[COST_WARM + i]);
+                }
+            });
+            checks.info("seed %d: %s", seed, costLine(times, from, from + COST_PLACES, surveys));
+            progress.accept("seed " + seed + " timed");
+        }
+        int places = COST_PLACES * seeds.length;
+        double growth = growth(mean(times[0], 0, places, -1) + surveys, mean(times[1], 0, places, -1));
+        checks.check(growth <= 5, "a whole chunk costs at most 5 %% more than in vanilla: %s", costLine(times, 0, places, surveys));
+        for (int step = 0; step < STEPS.length; step++) {
+            checks.detail("%-9s %7.2f ms against %7.2f", STEPS[step], mean(times[0], 0, places, step), mean(times[1], 0, places, step));
+        }
+        checks.detail("site surveys spread over their chunks %.4f ms", surveys);
+        featureLines(decorators[0].timings(), decorators[1].timings(), places).forEach(line -> checks.detail("%s", line));
+        return checks.report("Terrains chunk cost against vanilla (land places that both worlds share, 3 x 3 chunks each, " + COST_THREADS
+                + " threads; canyon and cavern plans shared out over the chunks that use them)", start);
+    }
+
+    private static int[][] costPlaces(CarvedChunks[] chunks, long seed, int count) {
+        SplittableRandom random = new SplittableRandom(seed ^ 0xC057_5EEDL);
+        List<int[]> places = new ArrayList<>();
+        while (places.size() < count) {
+            int[] place = {random.nextInt(-COST_RADIUS, COST_RADIUS), random.nextInt(-COST_RADIUS, COST_RADIUS)};
+            boolean land = true;
+            for (CarvedChunks side : chunks) {
+                land &= side.probe().continentalness(place[0] * 16 + 8, place[1] * 16 + 8) >= TerrainMetrics.OCEAN_BELOW;
+            }
+            if (land) {
+                places.add(place);
+            }
+        }
+        return places.toArray(new int[0][]);
+    }
+
+    private static void inWorkers(int count, IntConsumer job) {
+        ForkJoinPool pool = new ForkJoinPool(COST_THREADS);
+        try {
+            pool.submit(() -> IntStream.range(0, count).parallel().forEach(job)).get();
+        } catch (InterruptedException | ExecutionException e) {
+            throw new IllegalStateException(e);
+        } finally {
+            pool.shutdown();
+        }
+    }
+
+    private static double[] costAt(CarvedChunks chunks, Decorator decorator, RegistryAccess access, long seed, int[] place) {
+        double[] millis = new double[STEPS.length];
+        CarvedChunks.Starts starts = chunks.starts();
+        for (int i = 0; i < COST_STARTS * COST_STARTS; i++) {
+            starts.carvers(new ChunkPos(place[0] + i % COST_STARTS - COST_STARTS / 2, place[1] + i / COST_STARTS - COST_STARTS / 2));
+        }
+        Map<Long, CarvedChunks.Chunk> region = new HashMap<>();
+        Map<Long, ProtoChunk> protos = new HashMap<>();
+        for (int i = 0; i < 9; i++) {
+            int x = place[0] + i % 3 - 1;
+            int z = place[1] + i / 3 - 1;
+            long begin = System.nanoTime();
+            CarvedChunks.Chunk chunk = chunks.biomes(x, z);
+            millis[0] += (System.nanoTime() - begin) / 9.0e6;
+            region.put(ChunkPos.asLong(x, z), chunk);
+            protos.put(ChunkPos.asLong(x, z), chunk.chunk());
+        }
+        Map<Long, CarvedChunks.Chunk> known = new HashMap<>(region);
+        for (int i = 0; i < 25; i++) {
+            int x = place[0] + i % 5 - 2;
+            int z = place[1] + i / 5 - 2;
+            known.computeIfAbsent(ChunkPos.asLong(x, z), key -> chunks.biomes(x, z));
+        }
+        for (CarvedChunks.Chunk chunk : region.values()) {
+            long begin = System.nanoTime();
+            chunks.fill(chunk);
+            long filled = System.nanoTime();
+            chunks.surface(chunk, known);
+            millis[1] += (filled - begin) / 9.0e6;
+            millis[2] += (System.nanoTime() - filled) / 9.0e6;
+        }
+        CarvedChunks.Carving carving = chunks.sessionAttached(region.values().iterator().next()) ? CarvedChunks.Carving.HOOKED : CarvedChunks.Carving.DIRECT;
+        long plans = 0;
+        for (CarvedChunks.Chunk chunk : region.values()) {
+            ChunkPos at = chunk.chunk().getPos();
+            for (int k = 1; k >= -1; k -= 2) {
+                CarvedChunks.Chunk empty = chunks.biomes(at.x, at.z);
+                long begin = System.nanoTime();
+                chunks.carve(empty, starts, carving, CarvedChunks.ALL);
+                plans += k * (System.nanoTime() - begin);
+            }
+        }
+        millis[3] = Math.max(0, plans) / 1.0e6 / (COST_STARTS * COST_STARTS);
+        for (CarvedChunks.Chunk chunk : region.values()) {
+            long begin = System.nanoTime();
+            chunks.carve(chunk, starts, carving, CarvedChunks.ALL);
+            millis[3] += (System.nanoTime() - begin) / 9.0e6;
+        }
+        for (ProtoChunk chunk : protos.values()) {
+            chunk.setStatus(ChunkStatus.CARVERS);
+            Heightmap.primeHeightmaps(chunk, ChunkStatus.POST_FEATURES);
+        }
+        RegionLevel level = new RegionLevel(protos, access, chunks.probe().generator(), chunks.probe().random(), seed);
+        long begin = System.nanoTime();
+        decorator.decorate(level, protos.get(ChunkPos.asLong(place[0], place[1])));
+        millis[4] = (System.nanoTime() - begin) / 1.0e6;
+        return millis;
+    }
+
+    private static double mean(double[][] times, int from, int to, int step) {
+        double sum = 0;
+        for (int i = from; i < to; i++) {
+            sum += step < 0 ? Arrays.stream(times[i]).sum() : times[i][step];
+        }
+        return sum / (to - from);
+    }
+
+    private static String costLine(double[][][] times, int from, int to, double surveys) {
+        double own = mean(times[0], from, to, -1) + surveys;
+        double other = mean(times[1], from, to, -1);
+        double spread = 0;
+        for (int i = from; i < to; i++) {
+            double more = Arrays.stream(times[0][i]).sum() + surveys - Arrays.stream(times[1][i]).sum();
+            spread += (more - own + other) * (more - own + other);
+        }
+        double error = Math.sqrt(spread / (to - from - 1) / (to - from));
+        return String.format(Locale.ROOT, "%+.1f %% +- %.1f (%.2f ms against %.2f, %d places)", growth(own, other), 100 * error / other, own, other, to - from);
+    }
+
+    private record SkyCheck(int chunks, long blocks, long differing, long marks, long markDifferences) {
+    }
+
+    private static SkyCheck skyCheck(CarvedChunks terrains, long seed, int areas, int size) {
+        int[][] spots = TerrainMetrics.patchChunks(terrains.probe(), seed ^ 0x05E7_5C1EL, areas);
+        int chunks = 0;
+        long differing = 0;
+        long marks = 0;
+        long markDifferences = 0;
+        try {
+            for (int[] spot : spots) {
+                OpenSky.enable(false);
+                Map<Long, CarvedChunks.Chunk> closed = skyArea(terrains, spot, size);
+                OpenSky.enable(true);
+                Map<Long, CarvedChunks.Chunk> open = skyArea(terrains, spot, size);
+                for (Map.Entry<Long, CarvedChunks.Chunk> entry : closed.entrySet()) {
+                    ProtoChunk before = entry.getValue().chunk();
+                    ProtoChunk after = open.get(entry.getKey()).chunk();
+                    differing += CarvedChunks.differences(before, after);
+                    ShortList[] first = before.getPostProcessing();
+                    ShortList[] second = after.getPostProcessing();
+                    for (int s = 0; s < first.length; s++) {
+                        marks += first[s] == null ? 0 : first[s].size();
+                        if (!Objects.equals(first[s], second[s])) {
+                            markDifferences++;
+                        }
+                    }
+                    chunks++;
+                }
+            }
+        } finally {
+            OpenSky.enable(true);
+        }
+        return new SkyCheck(chunks, (long) chunks * 256 * terrains.heights().getHeight(), differing, marks, markDifferences);
+    }
+
+    private static Map<Long, CarvedChunks.Chunk> skyArea(CarvedChunks terrains, int[] spot, int size) {
+        int x0 = spot[0] - size / 2;
+        int z0 = spot[1] - size / 2;
+        CarvedChunks.Starts starts = terrains.starts();
+        Map<Long, CarvedChunks.Chunk> region = new HashMap<>();
+        for (int dz = -1; dz <= size; dz++) {
+            for (int dx = -1; dx <= size; dx++) {
+                region.put(ChunkPos.asLong(x0 + dx, z0 + dz), terrains.biomes(x0 + dx, z0 + dz));
+            }
+        }
+        Map<Long, CarvedChunks.Chunk> inner = new HashMap<>();
+        for (int dz = 0; dz < size; dz++) {
+            for (int dx = 0; dx < size; dx++) {
+                long key = ChunkPos.asLong(x0 + dx, z0 + dz);
+                CarvedChunks.Chunk chunk = region.get(key);
+                terrains.fill(chunk);
+                terrains.surface(chunk, region);
+                terrains.carve(chunk, starts, CarvedChunks.Carving.HOOKED, CarvedChunks.ALL);
+                inner.put(key, chunk);
+            }
+        }
+        return inner;
+    }
+
+    private static final class Sites {
+        private final List<Site> kinds = new ArrayList<>();
+        private final long[] nanos;
+        private final int[] cells;
+
+        Sites(RandomState random) {
+            VolcanoField volcanoes = VolcanoField.find(random.getOrCreateNoise(VolcanoField.NOISE));
+            if (volcanoes != null) {
+                kinds.add(new Site("volcano", VolcanoField.CELL, 1, volcanoes::volcanoInCell));
+            }
+            DesertField desert = DesertField.find(random.getOrCreateNoise(DesertField.NOISE));
+            if (desert != null) {
+                kinds.add(new Site("canyon", DesertField.CANYON_CELL, 1, desert::canyonInCell));
+                kinds.add(new Site("oasis", DesertField.OASIS_CELL, 1, desert::oasisInCell));
+            }
+            KarstField karst = KarstField.find(random);
+            if (karst != null) {
+                kinds.add(new Site("karst sinkhole", KarstField.PIT_CELL, 1, karst::pitInCell));
+            }
+            GlacierField glaciers = GlacierField.find(random);
+            if (glaciers != null) {
+                kinds.add(new Site("glacier", GlacierField.CELL, 2, glaciers::glacierInCell));
+            }
+            IslandField islands = IslandField.find(random);
+            if (islands != null) {
+                kinds.add(new Site("islands", IslandField.CELL, 0, islands::groupInCell));
+            }
+            CraterField craters = CraterField.find(random);
+            if (craters != null) {
+                kinds.add(new Site("crater", CraterField.CELL, 0, craters::craterInCell));
+            }
+            this.nanos = new long[kinds.size()];
+            this.cells = new int[kinds.size()];
+        }
+
+        void warm(int[] spot, int size) {
+            int minX = (spot[0] - size / 2 - 1) * 16;
+            int minZ = (spot[1] - size / 2 - 1) * 16;
+            int maxX = minX + (size + 2) * 16 - 1;
+            int maxZ = minZ + (size + 2) * 16 - 1;
+            for (int kind = 0; kind < kinds.size(); kind++) {
+                Site site = kinds.get(kind);
+                int cell = site.cell();
+                for (int cz = Math.floorDiv(minZ, cell) - site.reach(); cz <= Math.floorDiv(maxZ, cell) + site.reach(); cz++) {
+                    for (int cx = Math.floorDiv(minX, cell) - site.reach(); cx <= Math.floorDiv(maxX, cell) + site.reach(); cx++) {
+                        long begin = System.nanoTime();
+                        site.survey().at(cx, cz);
+                        nanos[kind] += System.nanoTime() - begin;
+                        cells[kind]++;
+                    }
+                }
+            }
+        }
+
+        double perCell(int kind) {
+            return cells[kind] == 0 ? 0 : nanos[kind] / 1e6 / cells[kind];
+        }
+
+        double perChunk(int kind) {
+            double chunks = kinds.get(kind).cell() / 16.0;
+            return perCell(kind) / (chunks * chunks);
+        }
+
+        double perChunk() {
+            double sum = 0;
+            for (int kind = 0; kind < kinds.size(); kind++) {
+                sum += perChunk(kind);
+            }
+            return sum;
+        }
+
+        String line() {
+            StringBuilder line = new StringBuilder();
+            for (int kind = 0; kind < kinds.size(); kind++) {
+                line.append(line.isEmpty() ? "" : ", ").append(String.format(Locale.ROOT, "%s %.1f ms a cell", kinds.get(kind).name(), perCell(kind)));
+            }
+            return line.toString();
+        }
+    }
+
+    private record Site(String name, int cell, int reach, CellSurvey survey) {
+    }
+
+    @FunctionalInterface
+    private interface CellSurvey {
+        void at(int cellX, int cellZ);
+    }
+
+    private static List<String> featureLines(Map<String, Long> terrains, Map<String, Long> vanilla, int chunks) {
+        Map<String, Long> names = new HashMap<>();
+        terrains.forEach((name, nanos) -> names.merge(name, nanos, Math::max));
+        vanilla.forEach((name, nanos) -> names.merge(name, nanos, Math::max));
+        List<String> order = new ArrayList<>(names.keySet());
+        order.sort(Comparator.comparingLong((String name) -> Math.abs(terrains.getOrDefault(name, 0L) - vanilla.getOrDefault(name, 0L))).reversed());
+        List<String> lines = new ArrayList<>();
+        long terrainsTotal = terrains.values().stream().mapToLong(Long::longValue).sum();
+        long vanillaTotal = vanilla.values().stream().mapToLong(Long::longValue).sum();
+        lines.add(String.format(Locale.ROOT, "  %-44s %8.3f %8.3f %+8.3f", "all features", terrainsTotal / 1e6 / chunks, vanillaTotal / 1e6 / chunks,
+                (terrainsTotal - vanillaTotal) / 1e6 / chunks));
+        for (int i = 0; i < Math.min(FEATURE_LINES, order.size()); i++) {
+            String name = order.get(i);
+            long t = terrains.getOrDefault(name, 0L);
+            long v = vanilla.getOrDefault(name, 0L);
+            lines.add(String.format(Locale.ROOT, "  %-44s %8.3f %8.3f %+8.3f", name, t / 1e6 / chunks, v / 1e6 / chunks, (t - v) / 1e6 / chunks));
+        }
+        return lines;
+    }
+
+    private static int percentile(IntArrayList values, double fraction) {
+        if (values.isEmpty()) {
+            return 0;
+        }
+        int[] sorted = values.toIntArray();
+        Arrays.sort(sorted);
+        return sorted[Math.min(sorted.length - 1, (int) Math.floor(fraction * (sorted.length - 1) + 0.5))];
     }
 
     private static double median(long[] values) {
@@ -721,12 +1089,8 @@ final class CarvingMetrics {
         return n == 0 ? Double.NaN : n % 2 == 1 ? sorted[n / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2.0;
     }
 
-    /**
-     * Makes a square of chunks with every variant; adds each step's time per variant to {@code nanos} and stores each
-     * chunk's step times in {@code perChunk} from {@code offset} on (both null: warm-up).
-     */
-    private static void timeArea(CarvedChunks[] generators, CarvedChunks.Carving[] carvings, int[] spot, int size, @Nullable long[][] nanos,
-                                 @Nullable long[][][] perChunk, int offset) {
+    private static void timeArea(CarvedChunks[] generators, CarvedChunks.Carving[] carvings, Decorator[] decorators, RegistryAccess access,
+                                 long seed, int[] spot, int size, @Nullable long[][] nanos, @Nullable long[][][] perChunk, int offset) {
         int x0 = spot[0] - size / 2;
         int z0 = spot[1] - size / 2;
         int variants = generators.length;
@@ -740,23 +1104,31 @@ final class CarvingMetrics {
                 }
             }
             starts.add(carvers);
-            Map<Long, CarvedChunks.Chunk> region = new HashMap<>();
-            long begin = System.nanoTime();
-            for (int dz = -1; dz <= size; dz++) {
-                for (int dx = -1; dx <= size; dx++) {
-                    region.put(ChunkPos.asLong(x0 + dx, z0 + dz), generators[v].biomes(x0 + dx, z0 + dz));
-                }
-            }
-            if (nanos != null) {
-                // Per chunk of the square: the ring around it is only there for the neighbours' biomes.
-                nanos[v][0] += (System.nanoTime() - begin) * size * size / ((size + 2L) * (size + 2L));
-            }
-            regions.add(region);
+            regions.add(new HashMap<>());
         }
         int index = 0;
-        for (int dz = 0; dz < size; dz++) {
-            for (int dx = 0; dx < size; dx++) {
+        for (int dz = -1; dz <= size; dz++) {
+            for (int dx = -1; dx <= size; dx++) {
                 long key = ChunkPos.asLong(x0 + dx, z0 + dz);
+                boolean timed = dx >= 0 && dz >= 0 && dx < size && dz < size;
+                int first = index++ % variants;
+                for (int k = 0; k < variants; k++) {
+                    int v = (first + k) % variants;
+                    long begin = System.nanoTime();
+                    regions.get(v).put(key, generators[v].biomes(x0 + dx, z0 + dz));
+                    long spent = System.nanoTime() - begin;
+                    if (timed && nanos != null && perChunk != null) {
+                        nanos[v][0] += spent;
+                        perChunk[v][0][offset + dz * size + dx] = spent;
+                    }
+                }
+            }
+        }
+        index = 0;
+        for (int dz = -1; dz <= size; dz++) {
+            for (int dx = -1; dx <= size; dx++) {
+                long key = ChunkPos.asLong(x0 + dx, z0 + dz);
+                boolean timed = dx >= 0 && dz >= 0 && dx < size && dz < size;
                 int first = index++ % variants;
                 for (int k = 0; k < variants; k++) {
                     int v = (first + k) % variants;
@@ -768,7 +1140,7 @@ final class CarvingMetrics {
                     long surfaced = System.nanoTime();
                     generators[v].carve(chunk, starts.get(v), carvings[v], CarvedChunks.ALL);
                     long carved = System.nanoTime();
-                    if (nanos != null && perChunk != null) {
+                    if (timed && nanos != null && perChunk != null) {
                         nanos[v][1] += filled - begin;
                         nanos[v][2] += surfaced - filled;
                         nanos[v][3] += carved - surfaced;
@@ -780,10 +1152,36 @@ final class CarvingMetrics {
                 }
             }
         }
+        List<RegionLevel> levels = new ArrayList<>();
+        for (int v = 0; v < variants; v++) {
+            Map<Long, ProtoChunk> protos = new HashMap<>();
+            for (Map.Entry<Long, CarvedChunks.Chunk> entry : regions.get(v).entrySet()) {
+                ProtoChunk target = entry.getValue().chunk();
+                target.setStatus(ChunkStatus.CARVERS);
+                Heightmap.primeHeightmaps(target, ChunkStatus.POST_FEATURES);
+                protos.put(entry.getKey(), target);
+            }
+            levels.add(new RegionLevel(protos, access, generators[v].probe().generator(), generators[v].probe().random(), seed));
+        }
+        index = 0;
+        for (int dz = 0; dz < size; dz++) {
+            for (int dx = 0; dx < size; dx++) {
+                long key = ChunkPos.asLong(x0 + dx, z0 + dz);
+                int first = index++ % variants;
+                for (int k = 0; k < variants; k++) {
+                    int v = (first + k) % variants;
+                    ProtoChunk target = regions.get(v).get(key).chunk();
+                    long begin = System.nanoTime();
+                    decorators[v].decorate(levels.get(v), target);
+                    long spent = System.nanoTime() - begin;
+                    if (nanos != null && perChunk != null) {
+                        nanos[v][4] += spent;
+                        perChunk[v][4][offset + dz * size + dx] = spent;
+                    }
+                }
+            }
+        }
     }
-
-    // ------------------------------------------------------------------------------------------------------------
-    // Report
 
     private static String report(long[] seeds, int patches, int censusRadius, Tally[] t, Tally[][] perSeed, Census census,
                                  Validation validation, Lava lava, Ground ground, Timing timing) {
@@ -796,7 +1194,7 @@ final class CarvingMetrics {
         out.append(String.format(Locale.ROOT, "%nSurface openings made by the carvers, per 1000 dry columns (%d patches of 3 x 3 chunks per seed, on land)%n",
                 patches));
         out.append("A dry column is opened when its ground ends up 2+ blocks lower, or under water or lava (flooded). Groups by\n");
-        out.append("erosion band (the T+vc and Terrains columns use the Terrains climate, vanilla its own) and by Terrains flatness.\n");
+        out.append("erosion band (the T+vc and Terrains columns by the terrain's own erosion, vanilla by its climate) and by Terrains flatness.\n");
         out.append(String.format(Locale.ROOT, "  %-16s %10s   %-22s   %-22s   %-22s%n", "", "dry", "old caves", "canyons", "flooded"));
         out.append(String.format(Locale.ROOT, "  %-16s %10s   %-22s   %-22s   %-22s%n", "group", "columns", "Terrains  T+vc vanilla",
                 "Terrains  T+vc vanilla", "Terrains  T+vc vanilla"));
@@ -851,15 +1249,34 @@ final class CarvingMetrics {
                 NEAR_SURFACE, census.nearSurface, census.nearSurfaceLand));
         out.append(String.format(Locale.ROOT, "  plans made %d, %.2f ms each%n", census.plans,
                 census.plans == 0 ? 0 : census.planNanos / 1e6 / census.plans));
+        long drawnTotal = census.drawn[0] + census.drawn[1] + census.drawn[2];
+        out.append(String.format(Locale.ROOT, "  sizes drawn: normal %d (%.1f %%), tall %d (%.1f %%), deep %d (%.1f %%); made normal again because they could not"
+                        + " hide above y %d: tall %d, deep %d%n", census.drawn[0], percent(census.drawn[0], drawnTotal), census.drawn[1],
+                percent(census.drawn[1], drawnTotal), census.drawn[2], percent(census.drawn[2], drawnTotal), TerrainOpenings.CANYON_FLOOR,
+                census.demoted[1], census.demoted[2]));
+        out.append("  height (top to bottom at the tallest step) and lowest carved y, p10 p50 p90, as carved:\n");
+        String[] sizeNames = {"normal", "tall", "deep"};
+        for (int size = 0; size < 3; size++) {
+            out.append(String.format(Locale.ROOT, "    %-6s %6d canyons: height %3d %3d %3d, bottom %4d %4d %4d%n", sizeNames[size],
+                    census.heights[size].size(), percentile(census.heights[size], 0.1), percentile(census.heights[size], 0.5),
+                    percentile(census.heights[size], 0.9), percentile(census.bottoms[size], 0.1), percentile(census.bottoms[size], 0.5),
+                    percentile(census.bottoms[size], 0.9)));
+        }
+        out.append(String.format(Locale.ROOT, "    deep canyons shrunk from the top to hide under the ground (bottom kept): %d canyons: height %3d %3d %3d, bottom %4d %4d %4d%n",
+                census.shrunkHeights.size(), percentile(census.shrunkHeights, 0.1), percentile(census.shrunkHeights, 0.5),
+                percentile(census.shrunkHeights, 0.9), percentile(census.shrunkBottoms, 0.1), percentile(census.shrunkBottoms, 0.5),
+                percentile(census.shrunkBottoms, 0.9)));
+        out.append(String.format(Locale.ROOT, "  canyons reaching under y %d (lava fills carvers below y -56): normal %d, tall %d, deep %d%n",
+                TerrainOpenings.CANYON_FLOOR, census.belowFloor[0], census.belowFloor[1], census.belowFloor[2]));
 
-        out.append("\nCanyons checked with real blocks: sampled canyons on land, each carved alone the vanilla way and the Terrains way\n");
+        out.append("\nCanyons checked with real blocks: sampled canyons on land, each carved alone unmoved (its drawn size, where it starts) and the Terrains way\n");
         out.append(String.format(Locale.ROOT, "in the chunks where it cuts the ground (left alone: where it would cut from %d blocks higher); dry columns opened%n",
                 NEAR_SURFACE));
         String[] kinds = {"kept", "moved", "left alone"};
         for (int kind = 0; kind < 3; kind++) {
-            out.append(String.format(Locale.ROOT, "  %-10s canyons %3d, chunks %4d: vanilla carving %6d, Terrains %6d (%.2f); canyons opening the ground"
-                            + " with vanilla carving %d%n", kinds[kind], validation.canyons[kind], validation.chunks[kind], validation.vanillaOpenings[kind],
-                    validation.terrainsOpenings[kind], ratio(validation.terrainsOpenings[kind], validation.vanillaOpenings[kind]), validation.opening[kind]));
+            out.append(String.format(Locale.ROOT, "  %-10s canyons %3d, chunks %4d: unmoved %6d, Terrains %6d (%.2f); canyons opening the ground"
+                            + " unmoved %d%n", kinds[kind], validation.canyons[kind], validation.chunks[kind], validation.unmovedOpenings[kind],
+                    validation.terrainsOpenings[kind], ratio(validation.terrainsOpenings[kind], validation.unmovedOpenings[kind]), validation.opening[kind]));
         }
         long landCutting = census.cutting[MOUNTAINS] + census.cutting[HILLS] + census.cutting[FLAT];
         double missed = validation.canyons[NEAR] == 0 ? Double.NaN
@@ -883,6 +1300,8 @@ final class CarvingMetrics {
                 percent(ground.within(1), ground.columns), percent(ground.within(2), ground.columns), percent(ground.within(3), ground.columns),
                 ground.columns == 0 ? 0 : (double) ground.sum / ground.columns, GROUND_RANGE, ground.byDifference[0], GROUND_RANGE,
                 ground.byDifference[ground.byDifference.length - 1]));
+        out.append(String.format(Locale.ROOT, "  ground and flatness with each column's noise kept, against working it out every time: %d of %d differ%n",
+                ground.memoDiffers, ground.memoPoints));
         out.append("  by difference:");
         for (int d = -GROUND_RANGE; d <= GROUND_RANGE; d++) {
             long n = ground.byDifference[d + GROUND_RANGE + 1];
@@ -894,8 +1313,9 @@ final class CarvingMetrics {
 
         out.append(String.format(Locale.ROOT, "%nSpeed: one thread, %d squares of %d x %d neighbouring chunks at land spots of seed %d (after a warm-up%n",
                 timing.areas(), timing.size(), timing.size(), timing.seed()));
-        out.append("square); milliseconds per chunk. Biomes: the square and a ring of chunks around it (the surface step reads the\n");
-        out.append("neighbours' biomes), counted per chunk of the square. Structures and features are not included.\n");
+        out.append("square); milliseconds per chunk. Every step is timed chunk by chunk with the variants taking turns; the ring of chunks around the\n");
+        out.append("square (generated so the surface reads its biomes and features can reach into it) is not timed. Features are included,\n");
+        out.append("structures are not.\n");
         out.append(String.format(Locale.ROOT, "  %-34s", "variant"));
         for (String step : STEPS) {
             out.append(String.format(Locale.ROOT, " %8s", step));
@@ -909,7 +1329,7 @@ final class CarvingMetrics {
             }
             out.append(String.format(Locale.ROOT, " %8.2f%n", timing.chunk(v)));
         }
-        out.append("  the same as medians over the chunks (biomes: the mean above; chunk: that plus the median chunk's other steps),\n");
+        out.append("  the same as medians over the chunks (each step, and the whole chunk, by its median),\n");
         out.append("  less moved by the odd slow chunk (garbage collection, the machine doing other work)\n");
         double[][] medians = timing.medians();
         for (int v = 0; v < TIMING_NAMES.length; v++) {
@@ -919,24 +1339,30 @@ final class CarvingMetrics {
             }
             out.append('\n');
         }
-        double againstVanillaMedian = growth(medians[0][STEPS.length], medians[3][STEPS.length]);
-        // Timing variants: 0 Terrains, 1 the hooks making vanilla's decisions, 2 T+vc, 3 vanilla. Step 3: carvers.
+        double surveys = timing.sites().perChunk();
+        double againstVanillaMedian = growth(medians[0][STEPS.length] + surveys, medians[3][STEPS.length]);
         int carvers = 3;
         double hooksMillis = ms[0][carvers] - ms[2][carvers];
         double fixedMillis = ms[1][carvers] - ms[2][carvers];
         double hooksChunk = growth(timing.chunk(0), timing.chunk(2));
-        double againstVanilla = growth(timing.chunk(0), timing.chunk(3));
+        double againstVanilla = growth(timing.chunk(0) + surveys, timing.chunk(3));
         out.append(String.format(Locale.ROOT, "  phase 3 hooks (Terrains against T+vc): carvers %+.2f ms (%+.1f %%), whole chunk %+.1f %%%n", hooksMillis,
                 growth(ms[0][carvers], ms[2][carvers]), hooksChunk));
         out.append(String.format(Locale.ROOT, "    of that: going through the hooks %+.2f ms, the decisions (cave roofs, canyon plans) %+.2f ms%n", fixedMillis,
                 hooksMillis - fixedMillis));
         out.append(String.format(Locale.ROOT, "  Terrains against vanilla: whole chunk %+.1f %% (by medians %+.1f %%); biomes %+.1f %%, noise %+.1f %%, surface %+.1f %%,"
-                        + " carvers %+.1f %%%n", againstVanilla, againstVanillaMedian, growth(ms[0][0], ms[3][0]), growth(ms[0][1], ms[3][1]),
-                growth(ms[0][2], ms[3][2]), growth(ms[0][3], ms[3][3])));
+                        + " carvers %+.1f %%, features %+.1f %%%n", againstVanilla, againstVanillaMedian, growth(ms[0][0], ms[3][0]),
+                growth(ms[0][1], ms[3][1]), growth(ms[0][2], ms[3][2]), growth(ms[0][3], ms[3][3]), growth(ms[0][4], ms[3][4])));
         out.append(String.format(Locale.ROOT, "  canyon plans made while timing: %d, %.2f ms each (in the Terrains carvers time)%n", timing.plans(),
                 timing.planMillis()));
         out.append(String.format(Locale.ROOT, "  one call at a time: flatness %.2f microseconds, a ground test sample %.2f microseconds%n",
                 timing.flatnessMicros(), timing.groundMicros()));
+        out.append(String.format(Locale.ROOT, "  site surveys, run once per cell before each area is timed (Terrains only): %s; spread over the chunks of a cell"
+                        + " %.4f ms per chunk, added to Terrains in the whole-chunk comparison%n", timing.sites().line(), surveys));
+        out.append(String.format(Locale.ROOT, "  features with the largest difference, ms per chunk:  %8s %8s %8s%n", "Terrains", "vanilla", "diff"));
+        for (String line : timing.features()) {
+            out.append(line).append('\n');
+        }
 
         out.append("\nTargets\n");
         double fullyFlat = caveRatio(t, FULLY_FLAT);
@@ -963,18 +1389,50 @@ final class CarvingMetrics {
                 String.format(Locale.ROOT, "%d kept, %.1f +- %.1f expected", census.keptTotal, census.expectedKept, sigma));
         target(out, "moved canyons no longer cut the ground (ground test): at least 99 %", census.stillCutting <= 0.01 * census.moved,
                 census.stillCutting + " of " + census.moved);
-        target(out, "moved canyons, real blocks: openings at most 5 % of vanilla carving's",
-                validation.vanillaOpenings[MOVED] > 0 && validation.terrainsOpenings[MOVED] <= 0.05 * validation.vanillaOpenings[MOVED],
-                validation.terrainsOpenings[MOVED] + " vs " + validation.vanillaOpenings[MOVED]);
-        target(out, "kept and left-alone canyons, real blocks: the same openings as vanilla carving's",
-                validation.canyons[KEPT] > 0 && validation.terrainsOpenings[KEPT] == validation.vanillaOpenings[KEPT]
-                        && validation.terrainsOpenings[NEAR] == validation.vanillaOpenings[NEAR],
-                validation.terrainsOpenings[KEPT] + " vs " + validation.vanillaOpenings[KEPT] + ", " + validation.terrainsOpenings[NEAR] + " vs "
-                        + validation.vanillaOpenings[NEAR]);
+        target(out, "moved canyons, real blocks: openings at most 5 % of the unmoved canyons'",
+                validation.unmovedOpenings[MOVED] > 0 && validation.terrainsOpenings[MOVED] <= 0.05 * validation.unmovedOpenings[MOVED],
+                validation.terrainsOpenings[MOVED] + " vs " + validation.unmovedOpenings[MOVED]);
+        target(out, "kept and left-alone canyons, real blocks: the same openings as unmoved",
+                validation.canyons[KEPT] > 0 && validation.terrainsOpenings[KEPT] == validation.unmovedOpenings[KEPT]
+                        && validation.terrainsOpenings[NEAR] == validation.unmovedOpenings[NEAR],
+                validation.terrainsOpenings[KEPT] + " vs " + validation.unmovedOpenings[KEPT] + ", " + validation.terrainsOpenings[NEAR] + " vs "
+                        + validation.unmovedOpenings[NEAR]);
         target(out, "canyons on land the plans miss: at most 5 % of the canyons that cut the ground on land", missShare <= 0.05,
                 String.format(Locale.ROOT, "%.1f %%; %d of %d sampled near the surface open it", 100 * missShare, validation.opening[NEAR],
                         validation.canyons[NEAR]));
         target(out, "plan and ground test agree on which canyons cut the ground", census.mismatches == 0, census.mismatches + " disagree");
+        target(out, "keeping each column's noise changes no ground or flatness test", ground.memoPoints > 0 && ground.memoDiffers == 0,
+                ground.memoDiffers + " of " + ground.memoPoints + " differ");
+        double[] sizeShares = {1 - TerrainOpenings.CANYON_TALL_SHARE - TerrainOpenings.CANYON_DEEP_SHARE, TerrainOpenings.CANYON_TALL_SHARE,
+                TerrainOpenings.CANYON_DEEP_SHARE};
+        boolean sharesOk = drawnTotal > 0;
+        for (int size = 0; size < 3; size++) {
+            double expected = sizeShares[size] * drawnTotal;
+            sharesOk &= Math.abs(census.drawn[size] - expected) <= 4 * Math.sqrt(drawnTotal * sizeShares[size] * (1 - sizeShares[size])) + 1;
+        }
+        target(out, "canyon sizes drawn 60 / 30 / 10 % (normal / tall / deep, within 4 standard deviations)", sharesOk,
+                String.format(Locale.ROOT, "%.1f / %.1f / %.1f %%", percent(census.drawn[0], drawnTotal), percent(census.drawn[1], drawnTotal),
+                        percent(census.drawn[2], drawnTotal)));
+        int normalHeight = percentile(census.heights[0], 0.5);
+        double tallStretch = normalHeight == 0 ? 0 : (double) percentile(census.heights[1], 0.5) / normalHeight;
+        target(out, "tall canyons 1.5-2x as tall as normal ones (median heights 1.4-2.1x)", tallStretch >= 1.4 && tallStretch <= 2.1,
+                String.format(Locale.ROOT, "%.2fx (%d vs %d)", tallStretch, percentile(census.heights[1], 0.5), normalHeight));
+        int deepLow = percentile(census.bottoms[2], 0.1);
+        int deepHigh = percentile(census.bottoms[2], 0.9);
+        int deepShort = percentile(census.heights[2], 0.1);
+        int deepTall = percentile(census.heights[2], 0.9);
+        target(out, "deep canyons reach y -10 to -40 and are 80-110 tall (p10 to p90, the ones not shrunk)", census.heights[2].size() > 0
+                        && deepLow >= TerrainOpenings.CANYON_DEEP_BOTTOM_LOW - 2 && deepHigh <= TerrainOpenings.CANYON_DEEP_BOTTOM_HIGH + 2
+                        && deepShort >= TerrainOpenings.CANYON_DEEP_HEIGHT_MIN - 4 && deepTall <= TerrainOpenings.CANYON_DEEP_HEIGHT_MAX + 4,
+                String.format(Locale.ROOT, "bottom %d to %d, height %d to %d", deepLow, deepHigh, deepShort, deepTall));
+        target(out, "shrunk deep canyons keep their bottom at y -10 to -40 and stay at least 40 tall", census.shrunkHeights.size() > 0
+                        && percentile(census.shrunkBottoms, 0.1) >= TerrainOpenings.CANYON_DEEP_BOTTOM_LOW - 2
+                        && percentile(census.shrunkBottoms, 0.9) <= TerrainOpenings.CANYON_DEEP_BOTTOM_HIGH + 2
+                        && percentile(census.shrunkHeights, 0.0) >= TerrainOpenings.CANYON_DEEP_SHRUNK_MIN - 2,
+                String.format(Locale.ROOT, "%d shrunk, bottom %d to %d, lowest height %d", census.shrunkHeights.size(), percentile(census.shrunkBottoms, 0.1),
+                        percentile(census.shrunkBottoms, 0.9), percentile(census.shrunkHeights, 0.0)));
+        target(out, "tall and deep canyons stay above y " + TerrainOpenings.CANYON_FLOOR + " (lava fills carvers below y -56)",
+                census.belowFloor[1] + census.belowFloor[2] == 0, census.belowFloor[1] + " tall, " + census.belowFloor[2] + " deep");
         target(out, "flat land (the flat erosion band): no surface lava lakes", lava.points[FLAT] > 0 && lava.kept[FLAT] == 0,
                 lava.kept[FLAT] + " of " + lava.points[FLAT]);
         target(out, "fully flat land (flatness 0.99+): no surface lava lakes", lava.points[FULLY_FLAT] > 0 && lava.kept[FULLY_FLAT] == 0,
@@ -983,8 +1441,13 @@ final class CarvingMetrics {
                 String.format(Locale.ROOT, "%.1f %%", 100 * lava.share(MOUNTAINS)));
         target(out, "land that is not flat (flatness 0): 45-55 % of surface lava lakes kept", lava.share(NOT_FLAT) >= 0.45 && lava.share(NOT_FLAT) <= 0.55,
                 String.format(Locale.ROOT, "%.1f %%", 100 * lava.share(NOT_FLAT)));
-        target(out, "whole chunk (biomes, noise, surface, carvers) at most 10 % slower than vanilla's, by means and by medians",
-                againstVanilla <= 10 && againstVanillaMedian <= 10,
+        SkyCheck sky = timing.sky();
+        target(out, "open-sky aquifer shortcut (Terrains only) changes no block and no fluid-tick mark: noise, surface and carvers with it off and on",
+                sky.chunks() > 0 && sky.differing() == 0 && sky.markDifferences() == 0,
+                String.format(Locale.ROOT, "%d chunks, %d blocks, %d different; %d fluid-tick marks, %d sections different", sky.chunks(), sky.blocks(),
+                        sky.differing(), sky.marks(), sky.markDifferences()));
+        target(out, "whole chunk (biomes, noise, surface, carvers, features) at most 5 % slower than vanilla's, by means and by medians",
+                againstVanilla <= 5 && againstVanillaMedian <= 5,
                 String.format(Locale.ROOT, "means %+.1f %%, medians %+.1f %%", againstVanilla, againstVanillaMedian));
         out.append(String.format(Locale.ROOT, "  info  phase 3 hooks alone: whole chunk %+.1f %% (carvers %+.2f ms per chunk)%n", hooksChunk, hooksMillis));
         return out.toString();

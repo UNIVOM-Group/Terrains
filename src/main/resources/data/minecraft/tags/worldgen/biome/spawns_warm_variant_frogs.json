@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "terrains:underground_jungle",
+    "terrains:desert_spires",
+    "terrains:desert_canyon",
+    "terrains:oasis",
+    "terrains:underground_oasis",
+    "terrains:painted_hills",
+    "terrains:hoodoos"
+  ]
+}

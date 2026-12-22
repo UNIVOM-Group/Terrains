@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "terrains:glacial_ice",
+    "terrains:glacial_till"
+  ]
+}

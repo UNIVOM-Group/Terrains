@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "terrains:travertine",
+    "terrains:pumice",
+    "terrains:limestone",
+    "terrains:mossy_limestone",
+    "terrains:reef_rock",
+    "terrains:lava_crust"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "category": "redstone",
+  "group": "wooden_trapdoor",
+  "key": {
+    "#": {
+      "item": "terrains:palm_planks"
+    }
+  },
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "result": {
+    "count": 2,
+    "item": "terrains:palm_trapdoor"
+  },
+  "show_notification": true,
+  "type": "minecraft:crafting_shaped"
+}

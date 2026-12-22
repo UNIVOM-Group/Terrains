@@ -1,0 +1,15 @@
+{
+  "type": "terrains:ground_patch",
+  "config": {
+    "biomes": "#terrains:wild_flat",
+    "patch_size": 10,
+    "channel": 52,
+    "ragged": 0.15,
+    "patch": "hollow",
+    "patches": [
+      {"state": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:mud"}}, "threshold": 0.24},
+      {"state": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:coarse_dirt"}}, "threshold": 0.3},
+      {"state": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:clay"}}, "threshold": 0.5}
+    ]
+  }
+}

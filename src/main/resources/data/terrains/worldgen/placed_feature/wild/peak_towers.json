@@ -1,0 +1,9 @@
+{
+  "feature": "terrains:wild/peak_tower",
+  "placement": [
+    {"type": "minecraft:rarity_filter", "chance": 7},
+    {"type": "minecraft:in_square"},
+    {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR_WG"},
+    {"type": "terrains:biome_in", "biomes": ["minecraft:jagged_peaks", "minecraft:frozen_peaks"]}
+  ]
+}

@@ -14,7 +14,6 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 
 import java.util.function.Function;
 
-/** Lets the Terrains canyon code carve a canyon with vanilla's own carving, at a height of its choosing. */
 @Mixin(CanyonWorldCarver.class)
 public interface CanyonWorldCarverInvoker {
     @Invoker("doCarve")

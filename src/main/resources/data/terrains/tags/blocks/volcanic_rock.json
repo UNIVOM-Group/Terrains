@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:basalt",
+    "minecraft:smooth_basalt",
+    "minecraft:blackstone",
+    "minecraft:tuff",
+    "terrains:volcanic_ash",
+    "terrains:pumice"
+  ]
+}

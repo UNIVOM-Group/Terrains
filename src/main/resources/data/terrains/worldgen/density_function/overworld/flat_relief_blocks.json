@@ -1,0 +1,108 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:cache_2d",
+      "argument": {
+        "type": "minecraft:clamp",
+        "input": {
+          "type": "minecraft:add",
+          "argument1": {
+            "type": "minecraft:spline",
+            "spline": {
+              "coordinate": "terrains:overworld/flat_swell",
+              "points": [
+                {
+                  "location": -1.140472,
+                  "value": -3.0,
+                  "derivative": 0.0
+                },
+                {
+                  "location": -0.489379,
+                  "value": -2.8,
+                  "derivative": 0.5652
+                },
+                {
+                  "location": -0.206273,
+                  "value": -1.8,
+                  "derivative": 5.027359
+                },
+                {
+                  "location": 2.18E-4,
+                  "value": 0.0,
+                  "derivative": 9.589151
+                },
+                {
+                  "location": 0.206692,
+                  "value": 2.2,
+                  "derivative": 7.942124
+                },
+                {
+                  "location": 0.491038,
+                  "value": 4.0,
+                  "derivative": 2.022795
+                },
+                {
+                  "location": 1.155647,
+                  "value": 4.8,
+                  "derivative": 0.0
+                }
+              ]
+            }
+          },
+          "argument2": {
+            "type": "minecraft:spline",
+            "spline": {
+              "coordinate": "terrains:overworld/flat_knolls",
+              "points": [
+                {
+                  "location": -1.207655,
+                  "value": -2.6,
+                  "derivative": 0.0
+                },
+                {
+                  "location": -0.638803,
+                  "value": -2.0,
+                  "derivative": 1.961962
+                },
+                {
+                  "location": -0.496201,
+                  "value": 0.0,
+                  "derivative": 0.0
+                },
+                {
+                  "location": 0.427224,
+                  "value": 0.0,
+                  "derivative": 0.0
+                },
+                {
+                  "location": 0.526175,
+                  "value": 3.0,
+                  "derivative": 30.520926
+                },
+                {
+                  "location": 0.640083,
+                  "value": 6.5,
+                  "derivative": 24.333624
+                },
+                {
+                  "location": 0.78902,
+                  "value": 9.5,
+                  "derivative": 6.424087
+                },
+                {
+                  "location": 1.181544,
+                  "value": 11.0,
+                  "derivative": 0.0
+                }
+              ]
+            }
+          }
+        },
+        "min": -3.0,
+        "max": 12.0
+      }
+    }
+  }
+}

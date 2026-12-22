@@ -1,0 +1,28 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:cache_2d",
+      "argument": {
+        "type": "minecraft:range_choice",
+        "input": "terrains:overworld/karst",
+        "min_inclusive": 1.0E-4,
+        "max_exclusive": 100.0,
+        "when_in_range": {
+          "type": "terrains:landform",
+          "landform": "karst",
+          "output": "lift",
+          "noise": "terrains:karst",
+          "inputs": {
+            "strength": "terrains:overworld/karst",
+            "base": "terrains:overworld/base_offset",
+            "rivers": "terrains:overworld/river_ridges",
+            "wet": "terrains:overworld/karst_wet"
+          }
+        },
+        "when_out_of_range": 0.0
+      }
+    }
+  }
+}

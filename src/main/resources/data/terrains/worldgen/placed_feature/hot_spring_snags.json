@@ -1,0 +1,11 @@
+{
+  "feature": "terrains:hot_spring_snag",
+  "placement": [
+    {"type": "minecraft:in_square"},
+    {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
+    {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"},
+    {"type": "minecraft:biome"},
+    {"type": "terrains:near_spring", "from": -0.6, "to": -0.08},
+    {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:matching_blocks", "offset": [0, -1, 0], "blocks": ["minecraft:grass_block", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:gravel", "terrains:orange_microbial_mat", "terrains:yellow_microbial_mat", "terrains:brown_microbial_mat"]}}
+  ]
+}

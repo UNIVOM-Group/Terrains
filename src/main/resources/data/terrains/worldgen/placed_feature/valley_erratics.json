@@ -1,0 +1,10 @@
+{
+  "feature": "terrains:valley_erratic",
+  "placement": [
+    {"type": "minecraft:rarity_filter", "chance": 9},
+    {"type": "minecraft:in_square"},
+    {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR_WG"},
+    {"type": "minecraft:biome"},
+    {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:matching_blocks", "offset": [0, -1, 0], "blocks": ["minecraft:grass_block", "minecraft:podzol", "minecraft:coarse_dirt", "minecraft:granite", "minecraft:stone"]}}
+  ]
+}

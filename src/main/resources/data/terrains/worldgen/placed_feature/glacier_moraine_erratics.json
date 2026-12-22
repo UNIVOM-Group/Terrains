@@ -1,0 +1,10 @@
+{
+  "feature": "terrains:glacier_erratic",
+  "placement": [
+    {"type": "minecraft:rarity_filter", "chance": 2},
+    {"type": "minecraft:in_square"},
+    {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR_WG"},
+    {"type": "minecraft:biome"},
+    {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:matching_blocks", "offset": [0, -1, 0], "blocks": ["terrains:glacial_till", "minecraft:gravel", "minecraft:cobblestone", "minecraft:stone", "minecraft:andesite"]}}
+  ]
+}

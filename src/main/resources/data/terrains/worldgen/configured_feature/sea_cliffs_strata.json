@@ -1,0 +1,18 @@
+{
+  "type": "terrains:strata",
+  "config": {
+    "biomes": ["terrains:sea_cliffs"],
+    "target": {"predicate_type": "minecraft:block_match", "block": "minecraft:stone"},
+    "rocks": [{"data": {"Name": "minecraft:stone"}, "weight": 36}, {"data": {"Name": "minecraft:andesite"}, "weight": 20}, {"data": {"Name": "minecraft:diorite"}, "weight": 14}, {"data": {"Name": "minecraft:calcite"}, "weight": 8}, {"data": {"Name": "minecraft:tuff"}, "weight": 10}],
+    "thickness": {"type": "minecraft:uniform", "value": {"min_inclusive": 3, "max_inclusive": 7}},
+    "reach": 6,
+    "fade": 6,
+    "min_y": 30,
+    "tilt": 6.0,
+    "salt": 61423,
+    "surface": true,
+    "skin": 6,
+    "warm_above": 0.2,
+    "warm_swaps": [{"rock": {"Name": "minecraft:diorite"}, "with": {"Name": "minecraft:granite"}}]
+  }
+}

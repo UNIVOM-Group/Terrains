@@ -1,0 +1,54 @@
+{
+  "criteria": {
+    "has_logs": {
+      "conditions": {
+        "items": [
+          {
+            "tag": "terrains:palm_logs"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_planks": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "terrains:palm_planks"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "terrains:palm_planks"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "parent": "minecraft:recipes/root",
+  "requirements": [
+    [
+      "has_logs",
+      "has_planks",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "terrains:palm_planks",
+      "terrains:palm_stairs",
+      "terrains:palm_slab",
+      "terrains:palm_fence",
+      "terrains:palm_fence_gate",
+      "terrains:palm_door",
+      "terrains:palm_trapdoor",
+      "terrains:palm_button",
+      "terrains:palm_pressure_plate"
+    ]
+  },
+  "sends_telemetry_event": false
+}

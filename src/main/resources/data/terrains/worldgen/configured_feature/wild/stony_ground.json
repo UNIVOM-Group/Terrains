@@ -1,0 +1,5 @@
+{"type": "terrains:ground_patch", "config": {"biomes": ["minecraft:stony_peaks"], "patch_size": 9, "channel": 123, "ragged": 0.35, "replace": ["minecraft:stone", "minecraft:calcite"], "patches": [
+  {"state": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:gravel"}, "weight": 4}, {"data": {"Name": "minecraft:cobblestone"}, "weight": 1}, {"data": {"Name": "minecraft:andesite"}, "weight": 1}]}, "threshold": 0.24},
+  {"state": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:andesite"}, "weight": 3}, {"data": {"Name": "minecraft:tuff"}, "weight": 1}]}, "threshold": 0.3},
+  {"state": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:coarse_dirt"}, "weight": 2}, {"data": {"Name": "minecraft:moss_block"}, "weight": 1}, {"data": {"Name": "minecraft:grass_block", "Properties": {"snowy": "false"}}, "weight": 2}]}, "threshold": 0.36}
+]}}

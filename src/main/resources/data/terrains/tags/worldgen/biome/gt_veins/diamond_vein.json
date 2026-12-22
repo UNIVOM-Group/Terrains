@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "terrains:andesite_caves",
+    "minecraft:deep_dark"
+  ]
+}

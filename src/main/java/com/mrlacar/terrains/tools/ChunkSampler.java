@@ -23,10 +23,6 @@ import net.minecraft.world.level.levelgen.blending.Blender;
 
 import java.util.Arrays;
 
-/**
- * Fills whole chunks with noise terrain exactly like world generation's noise step (no structures, carvers or
- * features), about twenty times faster per column than sampling single columns. Safe to use from several threads.
- */
 final class ChunkSampler {
     static final int WIDTH = 16;
 
@@ -59,17 +55,14 @@ final class ChunkSampler {
         return generator.getSeaLevel();
     }
 
-    /** Top of each of the 16 x 16 columns of a chunk. */
     Columns fill(int chunkX, int chunkZ) {
         ProtoChunk chunk = new ProtoChunk(new ChunkPos(chunkX, chunkZ), UpgradeData.EMPTY, heights, biomes, null);
-        // Made here so that world generation's own factory, which needs a structure manager, is never asked.
         chunk.getOrCreateNoiseChunk(target -> NoiseChunk.forChunk(target, random, NoStructures.INSTANCE,
                 settings, fluids, Blender.empty()));
         ((NoiseBasedChunkGeneratorAccessor) generator).terrains$doFill(Blender.empty(), null, random, chunk, minCellY, cellCountY);
         return columns(chunk.getSections(), heights.getMinBuildHeight());
     }
 
-    /** Top of each of the 16 x 16 columns of a chunk's blocks as they are now. */
     static Columns columns(LevelChunkSection[] sections, int minY) {
         int[] ground = new int[WIDTH * WIDTH];
         int[] fluidTop = new int[WIDTH * WIDTH];
@@ -91,7 +84,6 @@ final class ChunkSampler {
                         if (state.isAir()) {
                             continue;
                         }
-                        // liquid() rather than getFluidState(): see GeneratorProbe.Surface
                         if (state.liquid()) {
                             if (fluidTop[index] == GeneratorProbe.NONE) {
                                 fluidTop[index] = baseY + dy;
@@ -108,10 +100,6 @@ final class ChunkSampler {
         return new Columns(ground, fluidTop, lava);
     }
 
-    /**
-     * Adds nothing to the terrain, like world generation's own marker (which is not accessible) where no structure
-     * is near: the noise step then generates bare terrain.
-     */
     enum NoStructures implements DensityFunctions.BeardifierOrMarker {
         INSTANCE;
 
@@ -136,9 +124,6 @@ final class ChunkSampler {
         }
     }
 
-    /**
-     * Tops of the columns of one chunk, index {@code z * 16 + x}. Same meaning as {@link GeneratorProbe.Surface}.
-     */
     record Columns(int[] ground, int[] fluidTop, boolean[] lava) {
         boolean wet(int index) {
             return fluidTop[index] != GeneratorProbe.NONE;

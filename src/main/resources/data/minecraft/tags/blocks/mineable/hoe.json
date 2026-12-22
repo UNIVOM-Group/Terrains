@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "terrains:alien_cap",
+    "terrains:alien_foliage",
+    "terrains:glow_pod",
+    "terrains:palm_leaves"
+  ]
+}

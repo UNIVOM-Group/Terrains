@@ -1,0 +1,27 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:cache_2d",
+      "argument": {
+        "type": "minecraft:range_choice",
+        "input": "terrains:overworld/lake_shield",
+        "min_inclusive": 1.0E-4,
+        "max_exclusive": 100.0,
+        "when_in_range": {
+          "type": "terrains:landform",
+          "landform": "lake_shield",
+          "output": "lift",
+          "noise": "terrains:lake_shield",
+          "inputs": {
+            "strength": "terrains:overworld/lake_shield",
+            "land": "terrains:overworld/base_offset",
+            "rivers": "terrains:overworld/river_ridges"
+          }
+        },
+        "when_out_of_range": 0.0
+      }
+    }
+  }
+}

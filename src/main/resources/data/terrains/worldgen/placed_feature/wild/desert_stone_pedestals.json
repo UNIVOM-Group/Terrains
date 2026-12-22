@@ -1,0 +1,12 @@
+{
+  "feature": "terrains:wild/desert_pedestal",
+  "placement": [
+    {"type": "minecraft:rarity_filter", "chance": 12},
+    {"type": "minecraft:in_square"},
+    {"type": "terrains:wild_patch", "kind": "heath"},
+    {"type": "minecraft:count", "count": {"type": "minecraft:uniform", "value": {"min_inclusive": 1, "max_inclusive": 2}}},
+    {"type": "minecraft:random_offset", "xz_spread": {"type": "minecraft:uniform", "value": {"min_inclusive": -6, "max_inclusive": 6}}, "y_spread": 0},
+    {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR_WG"},
+    {"type": "terrains:biome_in", "biomes": "#terrains:wild_desert"}
+  ]
+}

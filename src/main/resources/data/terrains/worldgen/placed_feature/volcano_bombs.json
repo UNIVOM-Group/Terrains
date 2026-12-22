@@ -1,0 +1,10 @@
+{
+  "feature": "terrains:volcano_bomb",
+  "placement": [
+    {"type": "minecraft:rarity_filter", "chance": 3},
+    {"type": "minecraft:in_square"},
+    {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR_WG"},
+    {"type": "minecraft:biome"},
+    {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:matching_blocks", "offset": [0, -1, 0], "blocks": ["minecraft:coarse_dirt", "minecraft:gravel", "terrains:volcanic_ash"]}}
+  ]
+}

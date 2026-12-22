@@ -1,0 +1,48 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:range_choice",
+      "input": "terrains:overworld/fjord_where",
+      "min_inclusive": 1.0E-4,
+      "max_exclusive": 100.0,
+      "when_in_range": {
+        "type": "minecraft:shifted_noise",
+        "noise": "terrains:fjord",
+        "xz_scale": 0.5,
+        "y_scale": 0.0,
+        "shift_x": {
+          "type": "minecraft:add",
+          "argument1": 0.0,
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": 13.0,
+            "argument2": {
+              "type": "minecraft:noise",
+              "noise": "terrains:fjord_bends_x",
+              "xz_scale": 1.2,
+              "y_scale": 0.0
+            }
+          }
+        },
+        "shift_y": 0.0,
+        "shift_z": {
+          "type": "minecraft:add",
+          "argument1": 0.0,
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": 13.0,
+            "argument2": {
+              "type": "minecraft:noise",
+              "noise": "terrains:fjord_bends_z",
+              "xz_scale": 1.2,
+              "y_scale": 0.0
+            }
+          }
+        }
+      },
+      "when_out_of_range": 1.0
+    }
+  }
+}

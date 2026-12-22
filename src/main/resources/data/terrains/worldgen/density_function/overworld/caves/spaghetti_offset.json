@@ -1,0 +1,12 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "terrains:cave_param",
+    "column": "terrains:overworld/caves/column",
+    "depth": "terrains:overworld/depth",
+    "default": 0.0,
+    "values": {
+      "terrains:andesite_caves": -0.05
+    }
+  }
+}

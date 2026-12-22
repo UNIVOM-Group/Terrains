@@ -1,116 +1,119 @@
 {
-  "type": "minecraft:flat_cache",
+  "type": "terrains:shared",
   "argument": {
-    "type": "minecraft:spline",
-    "spline": {
-      "coordinate": "terrains:overworld/erosion_noise",
-      "points": [
-        {
-          "location": -0.750231,
-          "value": -0.986185,
-          "derivative": 0.0
-        },
-        {
-          "location": -0.63516,
-          "value": -0.855626,
-          "derivative": 1.156028
-        },
-        {
-          "location": -0.516621,
-          "value": -0.715953,
-          "derivative": 1.191747
-        },
-        {
-          "location": -0.420167,
-          "value": -0.599676,
-          "derivative": 1.166086
-        },
-        {
-          "location": -0.330018,
-          "value": -0.497884,
-          "derivative": 1.119683
-        },
-        {
-          "location": -0.26838,
-          "value": -0.429443,
-          "derivative": 1.100766
-        },
-        {
-          "location": -0.218493,
-          "value": -0.375,
-          "derivative": 1.621951
-        },
-        {
-          "location": -0.175248,
-          "value": -0.23848,
-          "derivative": 2.913759
-        },
-        {
-          "location": -0.136362,
-          "value": -0.133278,
-          "derivative": 2.64132
-        },
-        {
-          "location": -0.100437,
-          "value": -0.040584,
-          "derivative": 2.604701
-        },
-        {
-          "location": -0.06599,
-          "value": 0.05,
-          "derivative": 1.382116
-        },
-        {
-          "location": -0.032523,
-          "value": 0.081372,
-          "derivative": 0.96435
-        },
-        {
-          "location": -1.56E-4,
-          "value": 0.113509,
-          "derivative": 1.006541
-        },
-        {
-          "location": 0.065433,
-          "value": 0.180447,
-          "derivative": 1.05388
-        },
-        {
-          "location": 0.134685,
-          "value": 0.255893,
-          "derivative": 1.109603
-        },
-        {
-          "location": 0.214739,
-          "value": 0.346396,
-          "derivative": 1.149015
-        },
-        {
-          "location": 0.324744,
-          "value": 0.474895,
-          "derivative": 1.173239
-        },
-        {
-          "location": 0.415337,
-          "value": 0.58165,
-          "derivative": 1.18782
-        },
-        {
-          "location": 0.513098,
-          "value": 0.698708,
-          "derivative": 1.218362
-        },
-        {
-          "location": 0.63027,
-          "value": 0.844011,
-          "derivative": 1.236357
-        },
-        {
-          "location": 0.742544,
-          "value": 0.982406,
-          "derivative": 0.0
-        }
-      ]
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:spline",
+      "spline": {
+        "coordinate": "terrains:overworld/erosion_noise",
+        "points": [
+          {
+            "location": -0.750231,
+            "value": -0.986185,
+            "derivative": 0.0
+          },
+          {
+            "location": -0.63516,
+            "value": -0.855626,
+            "derivative": 1.156028
+          },
+          {
+            "location": -0.516621,
+            "value": -0.715953,
+            "derivative": 1.191747
+          },
+          {
+            "location": -0.420167,
+            "value": -0.599676,
+            "derivative": 1.166086
+          },
+          {
+            "location": -0.330018,
+            "value": -0.497884,
+            "derivative": 1.119683
+          },
+          {
+            "location": -0.26838,
+            "value": -0.429443,
+            "derivative": 1.100766
+          },
+          {
+            "location": -0.218493,
+            "value": -0.375,
+            "derivative": 1.464181
+          },
+          {
+            "location": -0.175248,
+            "value": -0.278822,
+            "derivative": 2.100455
+          },
+          {
+            "location": -0.136362,
+            "value": -0.201443,
+            "derivative": 1.94256
+          },
+          {
+            "location": -0.100437,
+            "value": -0.133278,
+            "derivative": 1.856672
+          },
+          {
+            "location": -0.06599,
+            "value": -0.070666,
+            "derivative": 1.811686
+          },
+          {
+            "location": -0.032523,
+            "value": -0.010232,
+            "derivative": 1.832929
+          },
+          {
+            "location": -1.56E-4,
+            "value": 0.05,
+            "derivative": 1.434323
+          },
+          {
+            "location": 0.065433,
+            "value": 0.126532,
+            "derivative": 1.181851
+          },
+          {
+            "location": 0.134685,
+            "value": 0.209444,
+            "derivative": 1.212855
+          },
+          {
+            "location": 0.214739,
+            "value": 0.30782,
+            "derivative": 1.233418
+          },
+          {
+            "location": 0.324744,
+            "value": 0.444006,
+            "derivative": 1.233261
+          },
+          {
+            "location": 0.415337,
+            "value": 0.555305,
+            "derivative": 1.233678
+          },
+          {
+            "location": 0.513098,
+            "value": 0.676415,
+            "derivative": 1.263762
+          },
+          {
+            "location": 0.63027,
+            "value": 0.827533,
+            "derivative": 1.277533
+          },
+          {
+            "location": 0.742544,
+            "value": 0.969625,
+            "derivative": 0.0
+          }
+        ]
+      }
     }
   }
 }

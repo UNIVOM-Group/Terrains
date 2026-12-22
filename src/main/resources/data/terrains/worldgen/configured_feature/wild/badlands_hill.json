@@ -1,0 +1,4 @@
+{
+  "type": "terrains:rock_form",
+  "config": {"form": "hill", "radius": {"type": "minecraft:uniform", "value": {"min_inclusive": 6, "max_inclusive": 11}}, "height": {"type": "minecraft:uniform", "value": {"min_inclusive": 3, "max_inclusive": 8}}, "bands": {"badlands": true}}
+}

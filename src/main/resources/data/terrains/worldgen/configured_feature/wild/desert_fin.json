@@ -1,0 +1,4 @@
+{
+  "type": "terrains:rock_form",
+  "config": {"form": "fin", "radius": {"type": "minecraft:uniform", "value": {"min_inclusive": 6, "max_inclusive": 11}}, "height": {"type": "minecraft:uniform", "value": {"min_inclusive": 5, "max_inclusive": 11}}, "bands": {"rocks": [{"Name": "minecraft:sandstone"}, {"Name": "minecraft:sandstone"}, {"Name": "minecraft:smooth_sandstone"}, {"Name": "minecraft:sandstone"}, {"Name": "minecraft:cut_sandstone"}], "thickness": 2}, "cover": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:sand"}}, "cover_share": 0.35}
+}

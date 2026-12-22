@@ -1,0 +1,15 @@
+{
+  "feature": "terrains:cave_mangroves",
+  "placement": [
+    { "type": "minecraft:count", "count": 4 },
+    { "type": "minecraft:in_square" },
+    { "type": "minecraft:height_range", "height": { "type": "minecraft:uniform", "min_inclusive": { "absolute": -40 }, "max_inclusive": { "absolute": 56 } } },
+    { "type": "minecraft:environment_scan", "direction_of_search": "down", "max_steps": 24, "target_condition": { "type": "minecraft:solid" }, "allowed_search_condition": { "type": "minecraft:matching_blocks", "blocks": ["minecraft:air", "minecraft:water"] } },
+    { "type": "minecraft:random_offset", "xz_spread": 0, "y_spread": 1 },
+    { "type": "minecraft:biome" },
+    { "type": "minecraft:block_predicate_filter", "predicate": { "type": "minecraft:all_of", "predicates": [
+      { "type": "minecraft:any_of", "predicates": [{ "type": "minecraft:would_survive", "state": { "Name": "minecraft:mangrove_propagule", "Properties": { "age": "0", "hanging": "false", "stage": "0", "waterlogged": "false" } } }, { "type": "minecraft:matching_block_tag", "offset": [0, -1, 0], "tag": "minecraft:moss_replaceable" }] },
+      { "type": "minecraft:any_of", "predicates": [{ "type": "minecraft:matching_block_tag", "offset": [0, 8, 0], "tag": "minecraft:base_stone_overworld" }, { "type": "minecraft:matching_block_tag", "offset": [0, 11, 0], "tag": "minecraft:base_stone_overworld" }, { "type": "minecraft:matching_block_tag", "offset": [0, 14, 0], "tag": "minecraft:base_stone_overworld" }, { "type": "minecraft:matching_block_tag", "offset": [0, 17, 0], "tag": "minecraft:base_stone_overworld" }, { "type": "minecraft:matching_block_tag", "offset": [0, 20, 0], "tag": "minecraft:base_stone_overworld" }, { "type": "minecraft:matching_block_tag", "offset": [0, 23, 0], "tag": "minecraft:base_stone_overworld" }] }
+    ] } }
+  ]
+}

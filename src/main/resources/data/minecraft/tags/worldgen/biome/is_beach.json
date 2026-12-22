@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "terrains:atoll",
+    "terrains:tropical_isles"
+  ]
+}

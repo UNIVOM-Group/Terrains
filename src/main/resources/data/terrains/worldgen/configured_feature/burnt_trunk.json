@@ -1,0 +1,4 @@
+{
+  "type": "terrains:dead_tree",
+  "config": {"log": {"type": "minecraft:simple_state_provider", "state": {"Name": "terrains:charred_log", "Properties": {"axis": "y"}}}, "height": {"type": "minecraft:uniform", "value": {"min_inclusive": 2, "max_inclusive": 8}}, "branches": 0.25, "lean": 0.3, "gnarled": 0.15}
+}

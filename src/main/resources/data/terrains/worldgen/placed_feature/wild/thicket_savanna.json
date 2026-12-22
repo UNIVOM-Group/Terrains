@@ -1,0 +1,10 @@
+{
+  "feature": "terrains:wild/thicket_savanna",
+  "placement": [
+    {"type": "minecraft:in_square"},
+    {"type": "terrains:wild_patch", "kind": "thicket"},
+    {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
+    {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"},
+    {"type": "terrains:biome_in", "biomes": "#terrains:wild_savanna"}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "terrains:impactite",
+    "terrains:glowing_impactite",
+    "terrains:star_core",
+    "terrains:violet_crystal",
+    "terrains:teal_crystal",
+    "terrains:smoke_vent",
+    "terrains:geyser_vent",
+    "terrains:travertine",
+    "terrains:pumice",
+    "terrains:limestone",
+    "terrains:mossy_limestone",
+    "terrains:reef_rock",
+    "terrains:lava_crust",
+    "terrains:glacial_ice"
+  ]
+}

@@ -13,18 +13,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * A square grid of terrain samples around a centre: raw noise terrain height, water and lava, and the
- * surface biome. Renders a biome map and a height map and writes a text report with the statistics used to
- * tune the terrain (land cover, height distribution, slope, biome shares).
- */
 public final class TerrainMap {
-    /** Largest grid edge the in-game command accepts (1024 x 1024 samples is about a minute of work on a desktop CPU). */
     public static final int MAX_SIZE = 1024;
-    /** Largest grid edge at all (the headless wide maps use 2048). */
     private static final int LARGEST_SIZE = 4096;
     private static final int TARGET_IMAGE_SIZE = 512;
-    /** Continentalness from this up: inland, past the coast. */
     private static final double INLAND_FROM = -0.11;
     private static final String[] BAND_NAMES = {"mountains (erosion below -0.375)", "hills and plateaus (erosion -0.375 to 0.05)",
             "flat land (erosion 0.05 and up)"};
@@ -41,7 +33,6 @@ public final class TerrainMap {
     private final int[] fluidTop;
     private final boolean[] lava;
     private final String[] biomes;
-    /** Erosion band of each sample: 0 mountains, 1 hills and plateaus, 2 flat land; -1 where not inland. */
     private final byte[] bands;
     private final long millis;
 
@@ -67,7 +58,6 @@ public final class TerrainMap {
         return Math.max(1, 2 * radius / step);
     }
 
-    /** The step that keeps the grid at about 512 x 512 samples. */
     public static int autoStep(int radius) {
         return Math.max(1, (2 * radius + TARGET_IMAGE_SIZE - 1) / TARGET_IMAGE_SIZE);
     }
@@ -102,9 +92,6 @@ public final class TerrainMap {
         long millis = (System.nanoTime() - start) / 1_000_000L;
         return new TerrainMap(probe.label(), seed, centerX, centerZ, radius, step, size, probe.seaLevel(), ground, fluidTop, lava, biomes, bands, millis);
     }
-
-    // ----------------------------------------------------------------------------------------------------------
-    // Classification
 
     enum Cover {
         LAND("dry land"),
@@ -144,10 +131,6 @@ public final class TerrainMap {
         return top == GeneratorProbe.NONE ? seaLevel : top;
     }
 
-    // ----------------------------------------------------------------------------------------------------------
-    // Report
-
-    /** Writes biomes.png, height.png, slope.png and report.txt into {@code folder}; returns the report text. */
     public String write(Path folder) throws IOException {
         Files.createDirectories(folder);
         int scale = Math.max(1, Math.min(8, TARGET_IMAGE_SIZE / size));
@@ -271,9 +254,6 @@ public final class TerrainMap {
         return erosion < TerrainShape.MOUNTAINS_BELOW ? 0 : erosion < TerrainShape.FLAT_FROM ? 1 : 2;
     }
 
-    // ----------------------------------------------------------------------------------------------------------
-    // Images
-
     private int[] renderBiomes() {
         int[] rgb = new int[size * size];
         for (int index = 0; index < rgb.length; index++) {
@@ -305,7 +285,6 @@ public final class TerrainMap {
         return rgb;
     }
 
-    /** Light from the north-west; flat ground is 1.0. */
     private double hillshade(int index) {
         int row = index / size;
         int column = index % size;
@@ -317,7 +296,6 @@ public final class TerrainMap {
         return Math.max(0.6, Math.min(1.3, 1.0 + 0.5 * slope));
     }
 
-    /** Thin lines every 16 blocks of height. */
     private boolean isContour(int row, int column) {
         int band = Math.floorDiv(ground[row * size + column], 16);
         if (column + 1 < size) {
@@ -333,7 +311,6 @@ public final class TerrainMap {
         return false;
     }
 
-    /** Dry land by the largest step to its neighbouring samples; water and lava as in the height map. */
     private int[] renderSlope() {
         int[] rgb = new int[size * size];
         for (int row = 0; row < size; row++) {
@@ -362,7 +339,6 @@ public final class TerrainMap {
     private static final String[] SLOPE_NAMES = {"0-1", "2-3", "4-7", "8-15", "16+"};
     private static final int[] SLOPE_COLORS = {0x4F9A45, 0xB8CC4E, 0xE8B23C, 0xD9622B, 0x8A1F1F};
 
-    /** Largest height difference to the 4 neighbouring samples that are dry land, or -1 if there are none. */
     private int largestStep(int row, int column) {
         int index = row * size + column;
         int largest = -1;

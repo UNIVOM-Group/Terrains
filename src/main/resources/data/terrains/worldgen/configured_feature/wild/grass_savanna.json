@@ -1,0 +1,13 @@
+{
+  "type": "terrains:grass_field",
+  "config": {
+    "biomes": "#terrains:wild_savanna",
+    "coverage": 0.38,
+    "patchiness": 0.8,
+    "patch_size": 48,
+    "channel": 2,
+    "plants": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:grass"}, "weight": 1}]},
+    "tall_plants": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:tall_grass", "Properties": {"half": "lower"}}, "weight": 1}]},
+    "tall_share": 0.45
+  }
+}

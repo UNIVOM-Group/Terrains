@@ -1,0 +1,10 @@
+{
+  "feature": "terrains:hot_spring_log",
+  "placement": [
+    {"type": "minecraft:in_square"},
+    {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
+    {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"},
+    {"type": "minecraft:biome"},
+    {"type": "terrains:near_spring", "from": -0.8, "to": -0.08}
+  ]
+}

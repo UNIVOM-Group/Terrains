@@ -1,0 +1,427 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:range_choice",
+      "input": "terrains:overworld/crater_biome",
+      "min_inclusive": 0.5,
+      "max_exclusive": 100.0,
+      "when_in_range": {
+        "type": "minecraft:add",
+        "argument1": "terrains:overworld/ridges",
+        "argument2": -110.0
+      },
+      "when_out_of_range": {
+        "type": "minecraft:range_choice",
+        "input": {
+          "type": "minecraft:mul",
+          "argument1": "terrains:overworld/crater_biome",
+          "argument2": {
+            "type": "minecraft:range_choice",
+            "input": "terrains:overworld/temperature",
+            "min_inclusive": -0.45,
+            "max_exclusive": 0.35,
+            "when_in_range": 1.0,
+            "when_out_of_range": {
+              "type": "minecraft:range_choice",
+              "input": "terrains:overworld/temperature",
+              "min_inclusive": 0.35,
+              "max_exclusive": 0.55,
+              "when_in_range": {
+                "type": "minecraft:range_choice",
+                "input": "terrains:overworld/vegetation",
+                "min_inclusive": -0.35,
+                "max_exclusive": 100.0,
+                "when_in_range": 1.0,
+                "when_out_of_range": 0.0
+              },
+              "when_out_of_range": {
+                "type": "minecraft:range_choice",
+                "input": "terrains:overworld/temperature",
+                "min_inclusive": 0.55,
+                "max_exclusive": 100.0,
+                "when_in_range": {
+                  "type": "minecraft:range_choice",
+                  "input": "terrains:overworld/vegetation",
+                  "min_inclusive": 0.3,
+                  "max_exclusive": 100.0,
+                  "when_in_range": 1.0,
+                  "when_out_of_range": 0.0
+                },
+                "when_out_of_range": 0.0
+              }
+            }
+          }
+        },
+        "min_inclusive": 0.125,
+        "max_exclusive": 0.5,
+        "when_in_range": {
+          "type": "minecraft:add",
+          "argument1": "terrains:overworld/ridges",
+          "argument2": -120.0
+        },
+        "when_out_of_range": {
+          "type": "minecraft:range_choice",
+          "input": "terrains:overworld/islands_biome",
+          "min_inclusive": 0.5,
+          "max_exclusive": 1.5,
+          "when_in_range": {
+            "type": "minecraft:add",
+            "argument1": "terrains:overworld/ridges",
+            "argument2": -80.0
+          },
+          "when_out_of_range": {
+            "type": "minecraft:range_choice",
+            "input": "terrains:overworld/islands_biome",
+            "min_inclusive": 1.5,
+            "max_exclusive": 2.5,
+            "when_in_range": {
+              "type": "minecraft:add",
+              "argument1": "terrains:overworld/ridges",
+              "argument2": -90.0
+            },
+            "when_out_of_range": {
+              "type": "minecraft:range_choice",
+              "input": "terrains:overworld/islands_biome",
+              "min_inclusive": 2.5,
+              "max_exclusive": 100.0,
+              "when_in_range": {
+                "type": "minecraft:add",
+                "argument1": "terrains:overworld/ridges",
+                "argument2": -100.0
+              },
+              "when_out_of_range": {
+                "type": "minecraft:range_choice",
+                "input": "terrains:overworld/desert_oasis_biome",
+                "min_inclusive": 0.5,
+                "max_exclusive": 100.0,
+                "when_in_range": {
+                  "type": "minecraft:add",
+                  "argument1": "terrains:overworld/ridges",
+                  "argument2": -10.0
+                },
+                "when_out_of_range": {
+                  "type": "minecraft:range_choice",
+                  "input": "terrains:overworld/desert_canyon_biome",
+                  "min_inclusive": 0.5,
+                  "max_exclusive": 1.5,
+                  "when_in_range": {
+                    "type": "minecraft:add",
+                    "argument1": "terrains:overworld/ridges",
+                    "argument2": 30.0
+                  },
+                  "when_out_of_range": {
+                    "type": "minecraft:range_choice",
+                    "input": "terrains:overworld/desert_canyon_biome",
+                    "min_inclusive": 1.5,
+                    "max_exclusive": 2.5,
+                    "when_in_range": {
+                      "type": "minecraft:add",
+                      "argument1": "terrains:overworld/ridges",
+                      "argument2": -20.0
+                    },
+                    "when_out_of_range": {
+                      "type": "minecraft:range_choice",
+                      "input": "terrains:overworld/desert_canyon_biome",
+                      "min_inclusive": 2.5,
+                      "max_exclusive": 100.0,
+                      "when_in_range": {
+                        "type": "minecraft:add",
+                        "argument1": "terrains:overworld/ridges",
+                        "argument2": -30.0
+                      },
+                      "when_out_of_range": {
+                        "type": "minecraft:range_choice",
+                        "input": "terrains:overworld/volcano_biome",
+                        "min_inclusive": 0.5,
+                        "max_exclusive": 1.5,
+                        "when_in_range": {
+                          "type": "minecraft:add",
+                          "argument1": "terrains:overworld/ridges",
+                          "argument2": 20.0
+                        },
+                        "when_out_of_range": {
+                          "type": "minecraft:range_choice",
+                          "input": "terrains:overworld/volcano_biome",
+                          "min_inclusive": 1.5,
+                          "max_exclusive": 100.0,
+                          "when_in_range": {
+                            "type": "minecraft:add",
+                            "argument1": "terrains:overworld/ridges",
+                            "argument2": -50.0
+                          },
+                          "when_out_of_range": {
+                            "type": "minecraft:range_choice",
+                            "input": "terrains:overworld/glacier_biome",
+                            "min_inclusive": 0.5,
+                            "max_exclusive": 1.5,
+                            "when_in_range": {
+                              "type": "minecraft:add",
+                              "argument1": "terrains:overworld/ridges",
+                              "argument2": -70.0
+                            },
+                            "when_out_of_range": {
+                              "type": "minecraft:range_choice",
+                              "input": "terrains:overworld/glacier_biome",
+                              "min_inclusive": 1.5,
+                              "max_exclusive": 100.0,
+                              "when_in_range": 0.0,
+                              "when_out_of_range": {
+                                "type": "minecraft:range_choice",
+                                "input": "terrains:overworld/granite_valley_biome",
+                                "min_inclusive": 0.5,
+                                "max_exclusive": 100.0,
+                                "when_in_range": {
+                                  "type": "minecraft:add",
+                                  "argument1": "terrains:overworld/ridges",
+                                  "argument2": -150.0
+                                },
+                                "when_out_of_range": {
+                                  "type": "minecraft:range_choice",
+                                  "input": "terrains:overworld/painted_hills_biome",
+                                  "min_inclusive": 0.5,
+                                  "max_exclusive": 1.5,
+                                  "when_in_range": {
+                                    "type": "minecraft:add",
+                                    "argument1": "terrains:overworld/ridges",
+                                    "argument2": -170.0
+                                  },
+                                  "when_out_of_range": {
+                                    "type": "minecraft:range_choice",
+                                    "input": "terrains:overworld/painted_hills_biome",
+                                    "min_inclusive": 1.5,
+                                    "max_exclusive": 100.0,
+                                    "when_in_range": {
+                                      "type": "minecraft:add",
+                                      "argument1": "terrains:overworld/ridges",
+                                      "argument2": -180.0
+                                    },
+                                    "when_out_of_range": {
+                                      "type": "minecraft:range_choice",
+                                      "input": "terrains:overworld/lake_shield_biome",
+                                      "min_inclusive": 0.5,
+                                      "max_exclusive": 100.0,
+                                      "when_in_range": {
+                                        "type": "minecraft:add",
+                                        "argument1": "terrains:overworld/ridges",
+                                        "argument2": -160.0
+                                      },
+                                      "when_out_of_range": {
+                                        "type": "minecraft:range_choice",
+                                        "input": "terrains:overworld/fjord_wet",
+                                        "min_inclusive": 0.15000000596046448,
+                                        "max_exclusive": 100.0,
+                                        "when_in_range": {
+                                          "type": "minecraft:range_choice",
+                                          "input": "terrains:overworld/fjord_cut",
+                                          "min_inclusive": 0.0625,
+                                          "max_exclusive": 100.0,
+                                          "when_in_range": {
+                                            "type": "minecraft:add",
+                                            "argument1": "terrains:overworld/ridges",
+                                            "argument2": 10.0
+                                          },
+                                          "when_out_of_range": {
+                                            "type": "minecraft:range_choice",
+                                            "input": "terrains:overworld/karst_biome",
+                                            "min_inclusive": 0.5,
+                                            "max_exclusive": 100.0,
+                                            "when_in_range": {
+                                              "type": "minecraft:add",
+                                              "argument1": "terrains:overworld/ridges",
+                                              "argument2": -60.0
+                                            },
+                                            "when_out_of_range": {
+                                              "type": "minecraft:range_choice",
+                                              "input": "terrains:overworld/lake",
+                                              "min_inclusive": 0.36000001430511475,
+                                              "max_exclusive": 100.0,
+                                              "when_in_range": 0.0,
+                                              "when_out_of_range": {
+                                                "type": "minecraft:range_choice",
+                                                "input": "terrains:overworld/ancient_forest_biome",
+                                                "min_inclusive": 1.5,
+                                                "max_exclusive": 100.0,
+                                                "when_in_range": {
+                                                  "type": "minecraft:add",
+                                                  "argument1": "terrains:overworld/ridges",
+                                                  "argument2": -140.0
+                                                },
+                                                "when_out_of_range": {
+                                                  "type": "minecraft:range_choice",
+                                                  "input": "terrains:overworld/ancient_forest_biome",
+                                                  "min_inclusive": 0.5,
+                                                  "max_exclusive": 1.5,
+                                                  "when_in_range": {
+                                                    "type": "minecraft:add",
+                                                    "argument1": "terrains:overworld/ridges",
+                                                    "argument2": -130.0
+                                                  },
+                                                  "when_out_of_range": {
+                                                    "type": "minecraft:range_choice",
+                                                    "input": "terrains:overworld/coast_type",
+                                                    "min_inclusive": 0.20000000298023224,
+                                                    "max_exclusive": 100.0,
+                                                    "when_in_range": {
+                                                      "type": "minecraft:range_choice",
+                                                      "input": "terrains:overworld/terrain_continents",
+                                                      "min_inclusive": -0.21400000154972076,
+                                                      "max_exclusive": -0.1120000034570694,
+                                                      "when_in_range": {
+                                                        "type": "minecraft:range_choice",
+                                                        "input": "terrains:overworld/ridges",
+                                                        "min_inclusive": -0.05,
+                                                        "max_exclusive": 0.05,
+                                                        "when_in_range": "terrains:overworld/ridges",
+                                                        "when_out_of_range": {
+                                                          "type": "minecraft:range_choice",
+                                                          "input": "terrains:overworld/base_offset",
+                                                          "min_inclusive": -100.0,
+                                                          "max_exclusive": -0.21875,
+                                                          "when_in_range": {
+                                                            "type": "minecraft:range_choice",
+                                                            "input": "terrains:overworld/temperature",
+                                                            "min_inclusive": 0.3499999940395355,
+                                                            "max_exclusive": 100.0,
+                                                            "when_in_range": {
+                                                              "type": "minecraft:range_choice",
+                                                              "input": "terrains:overworld/vegetation",
+                                                              "min_inclusive": -100.0,
+                                                              "max_exclusive": -0.10000000149011612,
+                                                              "when_in_range": "terrains:overworld/ridges",
+                                                              "when_out_of_range": {
+                                                                "type": "minecraft:add",
+                                                                "argument1": "terrains:overworld/ridges",
+                                                                "argument2": -40.0
+                                                              }
+                                                            },
+                                                            "when_out_of_range": {
+                                                              "type": "minecraft:add",
+                                                              "argument1": "terrains:overworld/ridges",
+                                                              "argument2": -40.0
+                                                            }
+                                                          },
+                                                          "when_out_of_range": "terrains:overworld/ridges"
+                                                        }
+                                                      },
+                                                      "when_out_of_range": "terrains:overworld/ridges"
+                                                    },
+                                                    "when_out_of_range": "terrains:overworld/ridges"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "when_out_of_range": {
+                                          "type": "minecraft:range_choice",
+                                          "input": "terrains:overworld/karst_biome",
+                                          "min_inclusive": 0.5,
+                                          "max_exclusive": 100.0,
+                                          "when_in_range": {
+                                            "type": "minecraft:add",
+                                            "argument1": "terrains:overworld/ridges",
+                                            "argument2": -60.0
+                                          },
+                                          "when_out_of_range": {
+                                            "type": "minecraft:range_choice",
+                                            "input": "terrains:overworld/lake",
+                                            "min_inclusive": 0.36000001430511475,
+                                            "max_exclusive": 100.0,
+                                            "when_in_range": 0.0,
+                                            "when_out_of_range": {
+                                              "type": "minecraft:range_choice",
+                                              "input": "terrains:overworld/ancient_forest_biome",
+                                              "min_inclusive": 1.5,
+                                              "max_exclusive": 100.0,
+                                              "when_in_range": {
+                                                "type": "minecraft:add",
+                                                "argument1": "terrains:overworld/ridges",
+                                                "argument2": -140.0
+                                              },
+                                              "when_out_of_range": {
+                                                "type": "minecraft:range_choice",
+                                                "input": "terrains:overworld/ancient_forest_biome",
+                                                "min_inclusive": 0.5,
+                                                "max_exclusive": 1.5,
+                                                "when_in_range": {
+                                                  "type": "minecraft:add",
+                                                  "argument1": "terrains:overworld/ridges",
+                                                  "argument2": -130.0
+                                                },
+                                                "when_out_of_range": {
+                                                  "type": "minecraft:range_choice",
+                                                  "input": "terrains:overworld/coast_type",
+                                                  "min_inclusive": 0.20000000298023224,
+                                                  "max_exclusive": 100.0,
+                                                  "when_in_range": {
+                                                    "type": "minecraft:range_choice",
+                                                    "input": "terrains:overworld/terrain_continents",
+                                                    "min_inclusive": -0.21400000154972076,
+                                                    "max_exclusive": -0.1120000034570694,
+                                                    "when_in_range": {
+                                                      "type": "minecraft:range_choice",
+                                                      "input": "terrains:overworld/ridges",
+                                                      "min_inclusive": -0.05,
+                                                      "max_exclusive": 0.05,
+                                                      "when_in_range": "terrains:overworld/ridges",
+                                                      "when_out_of_range": {
+                                                        "type": "minecraft:range_choice",
+                                                        "input": "terrains:overworld/base_offset",
+                                                        "min_inclusive": -100.0,
+                                                        "max_exclusive": -0.21875,
+                                                        "when_in_range": {
+                                                          "type": "minecraft:range_choice",
+                                                          "input": "terrains:overworld/temperature",
+                                                          "min_inclusive": 0.3499999940395355,
+                                                          "max_exclusive": 100.0,
+                                                          "when_in_range": {
+                                                            "type": "minecraft:range_choice",
+                                                            "input": "terrains:overworld/vegetation",
+                                                            "min_inclusive": -100.0,
+                                                            "max_exclusive": -0.10000000149011612,
+                                                            "when_in_range": "terrains:overworld/ridges",
+                                                            "when_out_of_range": {
+                                                              "type": "minecraft:add",
+                                                              "argument1": "terrains:overworld/ridges",
+                                                              "argument2": -40.0
+                                                            }
+                                                          },
+                                                          "when_out_of_range": {
+                                                            "type": "minecraft:add",
+                                                            "argument1": "terrains:overworld/ridges",
+                                                            "argument2": -40.0
+                                                          }
+                                                        },
+                                                        "when_out_of_range": "terrains:overworld/ridges"
+                                                      }
+                                                    },
+                                                    "when_out_of_range": "terrains:overworld/ridges"
+                                                  },
+                                                  "when_out_of_range": "terrains:overworld/ridges"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

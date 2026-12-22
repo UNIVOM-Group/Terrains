@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "terrains:block/palm_slab"
+    },
+    "type=double": {
+      "model": "terrains:block/palm_planks"
+    },
+    "type=top": {
+      "model": "terrains:block/palm_slab_top"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "type": "terrains:giant_log",
+  "config": {
+    "log": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:spruce_log",
+        "Properties": {
+          "axis": "x"
+        }
+      }
+    },
+    "wood": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:spruce_wood",
+        "Properties": {
+          "axis": "y"
+        }
+      }
+    },
+    "length": {
+      "type": "minecraft:uniform",
+      "value": {
+        "min_inclusive": 12,
+        "max_inclusive": 20
+      }
+    }
+  }
+}

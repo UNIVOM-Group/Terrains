@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "terrains:desert_spires",
+    "terrains:desert_canyon",
+    "terrains:oasis",
+    "terrains:atoll",
+    "terrains:tropical_isles"
+  ]
+}

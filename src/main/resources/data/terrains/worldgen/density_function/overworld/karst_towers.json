@@ -1,0 +1,15 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "terrains:landform",
+    "landform": "karst",
+    "output": "towers",
+    "noise": "terrains:karst",
+    "inputs": {
+      "strength": "terrains:overworld/karst",
+      "base": "terrains:overworld/base_offset",
+      "rivers": "terrains:overworld/river_ridges",
+      "wet": "terrains:overworld/karst_wet"
+    }
+  }
+}

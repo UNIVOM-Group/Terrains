@@ -1,0 +1,5 @@
+{"type": "terrains:ground_patch", "config": {"biomes": "#terrains:wild_hills", "patch_size": 8, "channel": 103, "ragged": 0.3, "patches": [
+  {"state": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:coarse_dirt"}}, "threshold": 0.34},
+  {"state": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:stone"}, "weight": 3}, {"data": {"Name": "minecraft:andesite"}, "weight": 2}, {"data": {"Name": "minecraft:mossy_cobblestone"}, "weight": 1}, {"data": {"Name": "minecraft:gravel"}, "weight": 1}]}, "threshold": 0.4},
+  {"state": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:podzol", "Properties": {"snowy": "false"}}}, "threshold": 0.42}
+]}}

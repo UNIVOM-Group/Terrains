@@ -1,0 +1,169 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:cache_2d",
+      "argument": {
+        "type": "minecraft:range_choice",
+        "input": "terrains:overworld/fjord_shoulder",
+        "min_inclusive": 0.001,
+        "max_exclusive": 100.0,
+        "when_in_range": 0.0,
+        "when_out_of_range": {
+          "type": "minecraft:range_choice",
+          "input": "terrains:overworld/temperature",
+          "min_inclusive": 0.30000001192092896,
+          "max_exclusive": 100.0,
+          "when_in_range": {
+            "type": "minecraft:range_choice",
+            "input": "terrains:overworld/vegetation",
+            "min_inclusive": -100.0,
+            "max_exclusive": 0.10000000149011612,
+            "when_in_range": 0.0,
+            "when_out_of_range": {
+              "type": "minecraft:mul",
+              "argument1": {
+                "type": "minecraft:spline",
+                "spline": {
+                  "coordinate": {
+                    "type": "minecraft:noise",
+                    "noise": "terrains:lakes",
+                    "xz_scale": 1.25,
+                    "y_scale": 0.0
+                  },
+                  "points": [
+                    {
+                      "location": 0.39,
+                      "value": 0,
+                      "derivative": 0.0
+                    },
+                    {
+                      "location": 0.49,
+                      "value": 0.15625,
+                      "derivative": 3.125
+                    },
+                    {
+                      "location": 0.76,
+                      "value": 1,
+                      "derivative": 3.125
+                    }
+                  ]
+                }
+              },
+              "argument2": {
+                "type": "minecraft:mul",
+                "argument1": {
+                  "type": "minecraft:spline",
+                  "spline": {
+                    "coordinate": "terrains:overworld/flatness",
+                    "points": [
+                      {
+                        "location": 0.5,
+                        "value": 0.0,
+                        "derivative": 0.0
+                      },
+                      {
+                        "location": 0.95,
+                        "value": 1.0,
+                        "derivative": 0.0
+                      }
+                    ]
+                  }
+                },
+                "argument2": {
+                  "type": "minecraft:spline",
+                  "spline": {
+                    "coordinate": "terrains:overworld/terrain_continents",
+                    "points": [
+                      {
+                        "location": -0.08,
+                        "value": 0.0,
+                        "derivative": 0.0
+                      },
+                      {
+                        "location": -0.03,
+                        "value": 1.0,
+                        "derivative": 0.0
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "when_out_of_range": {
+            "type": "minecraft:mul",
+            "argument1": {
+              "type": "minecraft:spline",
+              "spline": {
+                "coordinate": {
+                  "type": "minecraft:noise",
+                  "noise": "terrains:lakes",
+                  "xz_scale": 1.25,
+                  "y_scale": 0.0
+                },
+                "points": [
+                  {
+                    "location": 0.39,
+                    "value": 0,
+                    "derivative": 0.0
+                  },
+                  {
+                    "location": 0.49,
+                    "value": 0.15625,
+                    "derivative": 3.125
+                  },
+                  {
+                    "location": 0.76,
+                    "value": 1,
+                    "derivative": 3.125
+                  }
+                ]
+              }
+            },
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": {
+                "type": "minecraft:spline",
+                "spline": {
+                  "coordinate": "terrains:overworld/flatness",
+                  "points": [
+                    {
+                      "location": 0.5,
+                      "value": 0.0,
+                      "derivative": 0.0
+                    },
+                    {
+                      "location": 0.95,
+                      "value": 1.0,
+                      "derivative": 0.0
+                    }
+                  ]
+                }
+              },
+              "argument2": {
+                "type": "minecraft:spline",
+                "spline": {
+                  "coordinate": "terrains:overworld/terrain_continents",
+                  "points": [
+                    {
+                      "location": -0.08,
+                      "value": 0.0,
+                      "derivative": 0.0
+                    },
+                    {
+                      "location": -0.03,
+                      "value": 1.0,
+                      "derivative": 0.0
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

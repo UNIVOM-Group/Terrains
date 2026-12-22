@@ -1,21 +1,22 @@
 param(
     [string]$a, [string]$b, [string]$dst,
     [string]$labels, [int]$caption, [string]$legend,
-    [int]$blocksPerPixel = 0
+    [double]$blocksPerPixel = 0,
+    [string]$yAxis = ''
 )
-# Side-by-side maps (before | after) on a black background: titles, a caption, a scale bar and a legend.
-# Text comes from UTF-8 files so this script stays ASCII (PowerShell 5.1 reads scripts as ANSI).
-# Legend lines: '#Header', 'RRGGBB|Name', '>Note' (wrapped). Sizes scale with the panel (1 image pixel = 1 panel pixel).
 Add-Type -AssemblyName System.Drawing
 $lines = Get-Content -Encoding UTF8 $labels
 $entries = @(Get-Content -Encoding UTF8 $legend | Where-Object { $_.Trim().Length -gt 0 })
 $ia = [System.Drawing.Image]::FromFile($a); $ib = [System.Drawing.Image]::FromFile($b)
 $panel = $ia.Width
+$panelH = $ia.Height
 $u = $panel / 1024.0
 function Px([double]$v) { return [int][Math]::Round($v * $u) }
 
 $margin = Px 28; $titleH = Px 62; $gap = Px 28; $captionH = Px 100
 $rowH = Px 31; $colW = Px 300
+$axisW = 0
+if ($yAxis) { $axisW = Px 62; $gap = $gap + $axisW }
 $px = [System.Drawing.GraphicsUnit]::Pixel
 $family = 'Segoe UI'
 $titleFont = New-Object System.Drawing.Font $family, (Px 30), ([System.Drawing.FontStyle]::Bold), $px
@@ -24,7 +25,6 @@ $headFont = New-Object System.Drawing.Font $family, (Px 21), ([System.Drawing.Fo
 $itemFont = New-Object System.Drawing.Font $family, (Px 19), ([System.Drawing.FontStyle]::Regular), $px
 $noteFont = New-Object System.Drawing.Font $family, (Px 17), ([System.Drawing.FontStyle]::Regular), $px
 
-# Rows each legend line needs (notes wrap).
 $measure = [System.Drawing.Graphics]::FromImage((New-Object System.Drawing.Bitmap 1, 1))
 $weights = @()
 foreach ($entry in $entries) {
@@ -36,12 +36,12 @@ foreach ($entry in $entries) {
     }
 }
 $total = ($weights | Measure-Object -Sum).Sum
-$panelRows = [Math]::Floor(($panel + $captionH) / $rowH)
+$panelRows = [Math]::Floor(($panelH + $captionH) / $rowH)
 $columns = if ($total -le $panelRows) { 1 } else { 2 }
 $perColumn = [Math]::Ceiling($total / $columns)
 $legendW = $columns * $colW
-$width = $margin + $panel + $gap + $panel + $gap + $legendW + $margin
-$height = $margin + $titleH + [Math]::Max($panel + $captionH, ($perColumn + 1) * $rowH) + $margin
+$width = $margin + $axisW + $panel + $gap + $panel + $gap + $legendW + $margin
+$height = $margin + $titleH + [Math]::Max($panelH + $captionH, ($perColumn + 1) * $rowH) + $margin
 
 $out = New-Object System.Drawing.Bitmap $width, $height
 $g = [System.Drawing.Graphics]::FromImage($out)
@@ -60,17 +60,34 @@ $top = $margin + $titleH
 $images = @($ia, $ib)
 for ($i = 0; $i -lt 2; $i++) {
     $im = $images[$i]
-    $x = $margin + $i * ($panel + $gap)
+    $x = $margin + $axisW + $i * ($panel + $gap)
     $src = New-Object System.Drawing.Rectangle 0, 0, $im.Width, $im.Height
-    $dstRect = New-Object System.Drawing.Rectangle $x, $top, $panel, $panel
+    $dstRect = New-Object System.Drawing.Rectangle $x, $top, $panel, $panelH
     $g.DrawImage($im, $dstRect, $src, $px)
-    $g.DrawRectangle($frame, $x - 1, $top - 1, $panel + 1, $panel + 1)
+    $g.DrawRectangle($frame, $x - 1, $top - 1, $panel + 1, $panelH + 1)
     $g.DrawString($lines[$i], $titleFont, $white, [single]$x, [single]($margin + (Px 12)))
 }
 
-# Scale bar under the right panel, right-aligned; the caption fills the space to its left.
-$captionY = $top + $panel + (Px 14)
-$captionRight = $margin + 2 * $panel + $gap
+if ($yAxis) {
+    $axisParts = $yAxis.Split(',')
+    $minY = [double]$axisParts[0]; $maxY = [double]$axisParts[1]; $stepY = [double]$axisParts[2]
+    $tickPen = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(200, 200, 200)), ([Math]::Max(1, (Px 2)))
+    for ($i = 0; $i -lt 2; $i++) {
+        $x = $margin + $axisW + $i * ($panel + $gap)
+        $v = [Math]::Ceiling($minY / $stepY) * $stepY
+        while ($v -le $maxY) {
+            $yPix = $top + ($maxY - $v) * $panelH / ($maxY - $minY)
+            $g.DrawLine($tickPen, [single]($x - (Px 9)), [single]$yPix, [single]($x - 2), [single]$yPix)
+            $tick = 'y ' + $v
+            $tickSize = $g.MeasureString($tick, $noteFont)
+            $g.DrawString($tick, $noteFont, $light, [single]($x - (Px 11) - $tickSize.Width), [single]($yPix - $tickSize.Height / 2))
+            $v += $stepY
+        }
+    }
+}
+
+$captionY = $top + $panelH + (Px 14)
+$captionRight = $margin + $axisW + 2 * $panel + $gap
 if ($blocksPerPixel -gt 0) {
     $want = $panel * $blocksPerPixel / 5.0
     $magnitude = [Math]::Pow(10, [Math]::Floor([Math]::Log10($want)))
@@ -91,8 +108,7 @@ if ($blocksPerPixel -gt 0) {
 $captionRect = New-Object System.Drawing.RectangleF ([single]$margin), ([single]$captionY), ([single]($captionRight - $margin)), ([single]($captionH - (Px 14)))
 $g.DrawString($lines[$caption], $captionFont, $light, $captionRect)
 
-# Legend: columns of headers, colour swatches and notes.
-$lx = $margin + 2 * ($panel + $gap)
+$lx = $margin + $axisW + 2 * ($panel + $gap)
 $row = 0; $column = 0
 for ($k = 0; $k -lt $entries.Count; $k++) {
     $entry = $entries[$k]; $weight = $weights[$k]

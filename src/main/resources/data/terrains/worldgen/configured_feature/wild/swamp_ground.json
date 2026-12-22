@@ -1,0 +1,5 @@
+{"type": "terrains:ground_patch", "config": {"biomes": "#terrains:wild_swamp", "patch_size": 10, "channel": 130, "ragged": 0.35, "patches": [
+  {"state": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:mud"}}, "threshold": 0.14, "depth": 2},
+  {"state": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:packed_mud"}, "weight": 2}, {"data": {"Name": "minecraft:mud"}, "weight": 2}, {"data": {"Name": "minecraft:clay"}, "weight": 1}]}, "threshold": 0.34},
+  {"state": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:moss_block"}, "weight": 2}, {"data": {"Name": "minecraft:podzol", "Properties": {"snowy": "false"}}, "weight": 1}]}, "threshold": 0.36}
+]}}

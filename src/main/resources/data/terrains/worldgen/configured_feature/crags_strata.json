@@ -1,0 +1,18 @@
+{
+  "type": "terrains:strata",
+  "config": {
+    "biomes": ["terrains:crags"],
+    "target": {"predicate_type": "minecraft:block_match", "block": "minecraft:stone"},
+    "rocks": [{"data": {"Name": "minecraft:stone"}, "weight": 38}, {"data": {"Name": "minecraft:andesite"}, "weight": 24}, {"data": {"Name": "minecraft:tuff"}, "weight": 16}, {"data": {"Name": "minecraft:diorite"}, "weight": 16}, {"data": {"Name": "minecraft:calcite"}, "weight": 3}],
+    "thickness": {"type": "minecraft:uniform", "value": {"min_inclusive": 3, "max_inclusive": 8}},
+    "reach": 6,
+    "fade": 6,
+    "min_y": -64,
+    "tilt": 9.0,
+    "salt": 52813,
+    "surface": true,
+    "skin": 6,
+    "warm_above": 0.2,
+    "warm_swaps": [{"rock": {"Name": "minecraft:diorite"}, "with": {"Name": "minecraft:granite"}}]
+  }
+}

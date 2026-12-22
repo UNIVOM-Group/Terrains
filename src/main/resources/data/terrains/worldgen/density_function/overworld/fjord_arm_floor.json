@@ -1,0 +1,74 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:cache_2d",
+      "argument": {
+        "type": "minecraft:add",
+        "argument1": -0.50375,
+        "argument2": {
+          "type": "minecraft:add",
+          "argument1": {
+            "type": "minecraft:spline",
+            "spline": {
+              "coordinate": "terrains:overworld/fjord_distance",
+              "points": [
+                {
+                  "location": 0.0,
+                  "value": -0.199375,
+                  "derivative": 0.0
+                },
+                {
+                  "location": 2025.0,
+                  "value": -0.136875,
+                  "derivative": 1.9E-5
+                },
+                {
+                  "location": 7225.0,
+                  "value": -0.066563,
+                  "derivative": 1.0E-5
+                },
+                {
+                  "location": 13225.0,
+                  "value": -0.019687,
+                  "derivative": 8.0E-6
+                },
+                {
+                  "location": 19600.0,
+                  "value": 0.027188,
+                  "derivative": 1.0E-5
+                },
+                {
+                  "location": 30625.0,
+                  "value": 0.175625,
+                  "derivative": 1.3E-5
+                },
+                {
+                  "location": 46225.0,
+                  "value": 0.37875,
+                  "derivative": 1.2E-5
+                },
+                {
+                  "location": 68644.0,
+                  "value": 0.644375,
+                  "derivative": 0.0
+                }
+              ]
+            }
+          },
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": 0.16,
+            "argument2": {
+              "type": "minecraft:noise",
+              "noise": "terrains:fjord_width",
+              "xz_scale": 1.1,
+              "y_scale": 0.0
+            }
+          }
+        }
+      }
+    }
+  }
+}

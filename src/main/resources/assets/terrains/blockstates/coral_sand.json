@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "terrains:block/coral_sand"
+      },
+      {
+        "model": "terrains:block/coral_sand",
+        "y": 90
+      },
+      {
+        "model": "terrains:block/coral_sand",
+        "y": 180
+      },
+      {
+        "model": "terrains:block/coral_sand",
+        "y": 270
+      }
+    ]
+  }
+}

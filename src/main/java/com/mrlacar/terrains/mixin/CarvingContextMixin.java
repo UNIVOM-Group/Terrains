@@ -15,11 +15,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * World generation makes one carving context per chunk it carves. When the chunk generator runs on the Terrains
- * noise settings, the context gets a Terrains carving session; for every other generator (other presets, other
- * dimensions) it gets none and carving stays vanilla.
- */
 @Mixin(CarvingContext.class)
 public abstract class CarvingContextMixin implements TerrainsCarvingContext {
     @Unique

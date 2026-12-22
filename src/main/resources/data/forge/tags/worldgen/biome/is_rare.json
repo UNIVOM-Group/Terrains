@@ -1,0 +1,7 @@
+{
+  "replace" : false,
+  "values" : [
+    "terrains:alien_crater",
+    "terrains:impact_zone"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "feature": "terrains:crags_trees_warm",
+  "placement": [
+    {"type": "minecraft:count", "count": {"type": "minecraft:uniform", "value": {"min_inclusive": 1, "max_inclusive": 3}}},
+    {"type": "minecraft:in_square"},
+    {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
+    {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"},
+    {"type": "minecraft:biome"},
+    {"type": "terrains:climate", "min_temperature": 0.2, "max_temperature": 0.55}
+  ]
+}

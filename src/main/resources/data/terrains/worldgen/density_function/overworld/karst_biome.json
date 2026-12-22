@@ -1,0 +1,38 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:cache_2d",
+      "argument": {
+        "type": "minecraft:range_choice",
+        "input": "terrains:overworld/karst",
+        "min_inclusive": 0.7429999709129333,
+        "max_exclusive": 100.0,
+        "when_in_range": {
+          "type": "minecraft:range_choice",
+          "input": "terrains:overworld/terrain_continents",
+          "min_inclusive": -0.17000000178813934,
+          "max_exclusive": 100.0,
+          "when_in_range": {
+            "type": "minecraft:range_choice",
+            "input": "terrains:overworld/ridges",
+            "min_inclusive": -0.05,
+            "max_exclusive": 0.05,
+            "when_in_range": 0.0,
+            "when_out_of_range": 1.0
+          },
+          "when_out_of_range": {
+            "type": "minecraft:range_choice",
+            "input": "terrains:overworld/karst_near",
+            "min_inclusive": 1.5,
+            "max_exclusive": 100.0,
+            "when_in_range": 1.0,
+            "when_out_of_range": 0.0
+          }
+        },
+        "when_out_of_range": 0.0
+      }
+    }
+  }
+}

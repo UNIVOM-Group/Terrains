@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "terrains:ancient_taiga",
+    "terrains:lake_shield",
+    "terrains:granite_valley"
+  ]
+}

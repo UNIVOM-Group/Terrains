@@ -1,0 +1,18 @@
+{
+  "type": "terrains:rock_outcrop",
+  "config": {
+    "rock": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {"data": {"Name": "minecraft:stone"}, "weight": 5},
+        {"data": {"Name": "minecraft:andesite"}, "weight": 3},
+        {"data": {"Name": "minecraft:mossy_cobblestone"}, "weight": 2},
+        {"data": {"Name": "minecraft:cobblestone"}, "weight": 1}
+      ]
+    },
+    "height": {"type": "minecraft:uniform", "value": {"min_inclusive": 2, "max_inclusive": 6}},
+    "radius": {"type": "minecraft:uniform", "value": {"min_inclusive": 1, "max_inclusive": 3}},
+    "moss_chance": 0.5,
+    "carpet_chance": 0.0
+  }
+}

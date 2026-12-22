@@ -1,0 +1,35 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:cache_2d",
+      "argument": {
+        "type": "minecraft:range_choice",
+        "input": "terrains:overworld/continents",
+        "min_inclusive": -100.0,
+        "max_exclusive": -0.1599999964237213,
+        "when_in_range": {
+          "type": "terrains:landform",
+          "landform": "islands",
+          "output": "biome",
+          "noise": "terrains:islands",
+          "inputs": {
+            "land": {
+              "type": "minecraft:add",
+              "argument1": "terrains:overworld/fjord_land",
+              "argument2": {
+                "type": "minecraft:mul",
+                "argument1": -1.0,
+                "argument2": "terrains:overworld/fjord_cut"
+              }
+            },
+            "continents": "terrains:overworld/continents",
+            "temperature": "terrains:overworld/temperature"
+          }
+        },
+        "when_out_of_range": 0.0
+      }
+    }
+  }
+}

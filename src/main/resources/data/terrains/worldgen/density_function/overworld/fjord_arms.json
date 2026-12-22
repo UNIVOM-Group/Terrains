@@ -1,0 +1,484 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:cache_2d",
+      "argument": {
+        "type": "minecraft:range_choice",
+        "input": "terrains:overworld/fjord_distance",
+        "min_inclusive": 0.0,
+        "max_exclusive": 68644.0,
+        "when_in_range": {
+          "type": "minecraft:mul",
+          "argument1": {
+            "type": "minecraft:mul",
+            "argument1": {
+              "type": "minecraft:spline",
+              "spline": {
+                "coordinate": "terrains:overworld/fjord_distance",
+                "points": [
+                  {
+                    "location": 34225.0,
+                    "value": 1.0,
+                    "derivative": 0.0
+                  },
+                  {
+                    "location": 68644.0,
+                    "value": 0.0,
+                    "derivative": 0.0
+                  }
+                ]
+              }
+            },
+            "argument2": {
+              "type": "minecraft:spline",
+              "spline": {
+                "coordinate": {
+                  "type": "minecraft:mul",
+                  "argument1": {
+                    "type": "minecraft:spline",
+                    "spline": {
+                      "coordinate": "terrains:overworld/fjord_noise",
+                      "points": [
+                        {
+                          "location": -0.004,
+                          "value": -1.0,
+                          "derivative": 0.0
+                        },
+                        {
+                          "location": 0.004,
+                          "value": 1.0,
+                          "derivative": 0.0
+                        }
+                      ]
+                    }
+                  },
+                  "argument2": {
+                    "type": "minecraft:noise",
+                    "noise": "terrains:fjord_sides",
+                    "xz_scale": 0.7,
+                    "y_scale": 0.0
+                  }
+                },
+                "points": [
+                  {
+                    "location": -0.1,
+                    "value": 0.0,
+                    "derivative": 0.0
+                  },
+                  {
+                    "location": 0.08,
+                    "value": 1.0,
+                    "derivative": 0.0
+                  }
+                ]
+              }
+            }
+          },
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": {
+              "type": "minecraft:clamp",
+              "input": {
+                "type": "minecraft:spline",
+                "spline": {
+                  "coordinate": {
+                    "type": "minecraft:mul",
+                    "argument1": {
+                      "type": "minecraft:mul",
+                      "argument1": {
+                        "type": "minecraft:square",
+                        "argument": "terrains:overworld/fjord_arm_noise"
+                      },
+                      "argument2": {
+                        "type": "minecraft:spline",
+                        "spline": {
+                          "coordinate": {
+                            "type": "minecraft:add",
+                            "argument1": {
+                              "type": "minecraft:square",
+                              "argument": {
+                                "type": "minecraft:add",
+                                "argument1": {
+                                  "type": "minecraft:shifted_noise",
+                                  "noise": "terrains:fjord_arms",
+                                  "xz_scale": 1.2,
+                                  "y_scale": 0.0,
+                                  "shift_x": {
+                                    "type": "minecraft:add",
+                                    "argument1": 4.8,
+                                    "argument2": {
+                                      "type": "minecraft:mul",
+                                      "argument1": 14.4,
+                                      "argument2": {
+                                        "type": "minecraft:noise",
+                                        "noise": "terrains:fjord_bends_z",
+                                        "xz_scale": 1.2,
+                                        "y_scale": 0.0
+                                      }
+                                    }
+                                  },
+                                  "shift_y": 0.0,
+                                  "shift_z": {
+                                    "type": "minecraft:add",
+                                    "argument1": 0.0,
+                                    "argument2": {
+                                      "type": "minecraft:mul",
+                                      "argument1": 14.4,
+                                      "argument2": {
+                                        "type": "minecraft:noise",
+                                        "noise": "terrains:fjord_bends_x",
+                                        "xz_scale": 1.2,
+                                        "y_scale": 0.0
+                                      }
+                                    }
+                                  }
+                                },
+                                "argument2": {
+                                  "type": "minecraft:mul",
+                                  "argument1": -1.0,
+                                  "argument2": "terrains:overworld/fjord_arm_noise"
+                                }
+                              }
+                            },
+                            "argument2": {
+                              "type": "minecraft:square",
+                              "argument": {
+                                "type": "minecraft:add",
+                                "argument1": {
+                                  "type": "minecraft:shifted_noise",
+                                  "noise": "terrains:fjord_arms",
+                                  "xz_scale": 1.2,
+                                  "y_scale": 0.0,
+                                  "shift_x": {
+                                    "type": "minecraft:add",
+                                    "argument1": 0.0,
+                                    "argument2": {
+                                      "type": "minecraft:mul",
+                                      "argument1": 14.4,
+                                      "argument2": {
+                                        "type": "minecraft:noise",
+                                        "noise": "terrains:fjord_bends_z",
+                                        "xz_scale": 1.2,
+                                        "y_scale": 0.0
+                                      }
+                                    }
+                                  },
+                                  "shift_y": 0.0,
+                                  "shift_z": {
+                                    "type": "minecraft:add",
+                                    "argument1": 4.8,
+                                    "argument2": {
+                                      "type": "minecraft:mul",
+                                      "argument1": 14.4,
+                                      "argument2": {
+                                        "type": "minecraft:noise",
+                                        "noise": "terrains:fjord_bends_x",
+                                        "xz_scale": 1.2,
+                                        "y_scale": 0.0
+                                      }
+                                    }
+                                  }
+                                },
+                                "argument2": {
+                                  "type": "minecraft:mul",
+                                  "argument1": -1.0,
+                                  "argument2": "terrains:overworld/fjord_arm_noise"
+                                }
+                              }
+                            }
+                          },
+                          "points": [
+                            {
+                              "location": 1.0E-9,
+                              "value": 1.6E10,
+                              "derivative": 0.0
+                            },
+                            {
+                              "location": 1.5E-9,
+                              "value": 1.0666667E10,
+                              "derivative": -7.111111E18
+                            },
+                            {
+                              "location": 2.25E-9,
+                              "value": 7.111111E9,
+                              "derivative": -3.160494E18
+                            },
+                            {
+                              "location": 3.375E-9,
+                              "value": 4.7407406E9,
+                              "derivative": -1.4046639E18
+                            },
+                            {
+                              "location": 5.0625E-9,
+                              "value": 3.1604938E9,
+                              "derivative": -6.242951E17
+                            },
+                            {
+                              "location": 7.59375E-9,
+                              "value": 2.1069958E9,
+                              "derivative": -2.7746447E17
+                            },
+                            {
+                              "location": 1.1390625E-8,
+                              "value": 1.4046639E9,
+                              "derivative": -1.2331755E17
+                            },
+                            {
+                              "location": 1.7085938E-8,
+                              "value": 9.364426E8,
+                              "derivative": -5.48078E16
+                            },
+                            {
+                              "location": 2.5628907E-8,
+                              "value": 6.242951E8,
+                              "derivative": -2.435902E16
+                            },
+                            {
+                              "location": 3.844336E-8,
+                              "value": 4.161967E8,
+                              "derivative": -1.0826232E16
+                            },
+                            {
+                              "location": 5.766504E-8,
+                              "value": 2.7746448E8,
+                              "derivative": -4.8116583E15
+                            },
+                            {
+                              "location": 8.649756E-8,
+                              "value": 1.8497632E8,
+                              "derivative": -2.138515E15
+                            },
+                            {
+                              "location": 1.2974634E-7,
+                              "value": 1.23317544E8,
+                              "derivative": -9.504511E14
+                            },
+                            {
+                              "location": 1.946195E-7,
+                              "value": 8.22117E7,
+                              "derivative": -4.224227E14
+                            },
+                            {
+                              "location": 2.9192927E-7,
+                              "value": 5.48078E7,
+                              "derivative": -1.8774342E14
+                            },
+                            {
+                              "location": 4.378939E-7,
+                              "value": 3.6538532E7,
+                              "derivative": -8.344152E13
+                            },
+                            {
+                              "location": 6.568408E-7,
+                              "value": 2.4359022E7,
+                              "derivative": -3.708512E13
+                            },
+                            {
+                              "location": 9.852613E-7,
+                              "value": 1.6239348E7,
+                              "derivative": -1.6482276E13
+                            },
+                            {
+                              "location": 1.4778918E-6,
+                              "value": 1.0826232E7,
+                              "derivative": -7.325456E12
+                            },
+                            {
+                              "location": 2.2168379E-6,
+                              "value": 7217488.0,
+                              "derivative": -3.2557582E12
+                            },
+                            {
+                              "location": 3.3252568E-6,
+                              "value": 4811658.5,
+                              "derivative": -1.4470037E12
+                            },
+                            {
+                              "location": 4.987885E-6,
+                              "value": 3207772.2,
+                              "derivative": -6.431127E11
+                            },
+                            {
+                              "location": 7.4818277E-6,
+                              "value": 2138515.0,
+                              "derivative": -2.858279E11
+                            },
+                            {
+                              "location": 1.1222742E-5,
+                              "value": 1425676.6,
+                              "derivative": -1.2703461E11
+                            },
+                            {
+                              "location": 1.6834112E-5,
+                              "value": 950451.06,
+                              "derivative": -5.645983E10
+                            },
+                            {
+                              "location": 2.5251169E-5,
+                              "value": 633634.06,
+                              "derivative": -2.5093257E10
+                            },
+                            {
+                              "location": 3.787675E-5,
+                              "value": 422422.7,
+                              "derivative": -1.1152558E10
+                            },
+                            {
+                              "location": 5.681513E-5,
+                              "value": 281615.12,
+                              "derivative": -4.9566925E9
+                            },
+                            {
+                              "location": 8.5222695E-5,
+                              "value": 187743.42,
+                              "derivative": -2.2029745E9
+                            },
+                            {
+                              "location": 1.2783404E-4,
+                              "value": 125162.28,
+                              "derivative": -9.790998E8
+                            },
+                            {
+                              "location": 1.9175105E-4,
+                              "value": 83441.52,
+                              "derivative": -4.3515546E8
+                            },
+                            {
+                              "location": 2.8762658E-4,
+                              "value": 55627.68,
+                              "derivative": -1.9340243E8
+                            },
+                            {
+                              "location": 4.314399E-4,
+                              "value": 37085.12,
+                              "derivative": -8.595663E7
+                            },
+                            {
+                              "location": 6.471598E-4,
+                              "value": 24723.414,
+                              "derivative": -3.8202948E7
+                            },
+                            {
+                              "location": 9.7073975E-4,
+                              "value": 16482.275,
+                              "derivative": -1.6979088E7
+                            },
+                            {
+                              "location": 0.0014561096,
+                              "value": 10988.184,
+                              "derivative": -7546261.5
+                            },
+                            {
+                              "location": 0.0021841645,
+                              "value": 7325.456,
+                              "derivative": -3353894.0
+                            },
+                            {
+                              "location": 0.0032762466,
+                              "value": 4883.637,
+                              "derivative": -1490619.5
+                            },
+                            {
+                              "location": 0.00491437,
+                              "value": 3255.758,
+                              "derivative": -662497.56
+                            },
+                            {
+                              "location": 0.007371555,
+                              "value": 2170.5054,
+                              "derivative": -294443.38
+                            },
+                            {
+                              "location": 0.011057332,
+                              "value": 1447.0037,
+                              "derivative": 0.0
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "argument2": {
+                      "type": "minecraft:mul",
+                      "argument1": "terrains:overworld/fjord_scale",
+                      "argument2": {
+                        "type": "minecraft:spline",
+                        "spline": {
+                          "coordinate": "terrains:overworld/fjord_distance",
+                          "points": [
+                            {
+                              "location": 0.0,
+                              "value": 1.0,
+                              "derivative": 0.0
+                            },
+                            {
+                              "location": 14400.0,
+                              "value": 1.44,
+                              "derivative": 5.0E-5
+                            },
+                            {
+                              "location": 62500.0,
+                              "value": 7.8399997,
+                              "derivative": 0.0
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "points": [
+                    {
+                      "location": 0.0,
+                      "value": 1.0,
+                      "derivative": 0.0
+                    },
+                    {
+                      "location": 36.0,
+                      "value": 1.0,
+                      "derivative": 0.0
+                    },
+                    {
+                      "location": 100.0,
+                      "value": 0.92,
+                      "derivative": -0.001562
+                    },
+                    {
+                      "location": 196.0,
+                      "value": 0.72,
+                      "derivative": -0.001626
+                    },
+                    {
+                      "location": 361.0,
+                      "value": 0.5,
+                      "derivative": -9.35E-4
+                    },
+                    {
+                      "location": 625.0,
+                      "value": 0.31,
+                      "derivative": -5.73E-4
+                    },
+                    {
+                      "location": 1024.0,
+                      "value": 0.12,
+                      "derivative": -2.9E-4
+                    },
+                    {
+                      "location": 1600.0,
+                      "value": 0.0,
+                      "derivative": 0.0
+                    }
+                  ]
+                }
+              },
+              "min": 0.0,
+              "max": 1.0
+            },
+            "argument2": "terrains:overworld/fjord_where"
+          }
+        },
+        "when_out_of_range": 0.0
+      }
+    }
+  }
+}

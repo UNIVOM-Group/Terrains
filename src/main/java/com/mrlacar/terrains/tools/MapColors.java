@@ -1,6 +1,5 @@
 package com.mrlacar.terrains.tools;
 
-/** Colours shared by the map renderers. */
 final class MapColors {
     static final int LAVA = 0xFF5A1F;
     static final int RAISED_WATER = 0x2BC4C9;

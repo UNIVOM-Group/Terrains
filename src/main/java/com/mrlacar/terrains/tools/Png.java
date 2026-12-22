@@ -12,14 +12,12 @@ import java.util.zip.CRC32;
 import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
 
-/** Minimal 24-bit RGB PNG writer, so the tools need neither AWT nor the client's image classes. */
 final class Png {
     private static final byte[] SIGNATURE = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'};
 
     private Png() {
     }
 
-    /** Writes {@code rgb} (0xRRGGBB, row by row) scaled up by an integer {@code scale}. */
     static void write(Path file, int width, int height, int[] rgb, int scale) throws IOException {
         int outWidth = width * scale;
         int outHeight = height * scale;

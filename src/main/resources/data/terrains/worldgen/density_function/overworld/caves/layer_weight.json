@@ -1,0 +1,15 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "terrains:cave_param",
+    "column": "terrains:overworld/caves/column",
+    "depth": "terrains:overworld/depth",
+    "default": 4.0,
+    "values": {
+      "terrains:diorite_caves": 3.0,
+      "terrains:tuff_caves": 7.0,
+      "terrains:sandstone_caves": 6.0,
+      "terrains:underground_oasis": 6.0
+    }
+  }
+}

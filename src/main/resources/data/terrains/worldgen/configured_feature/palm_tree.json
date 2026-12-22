@@ -1,0 +1,6 @@
+{
+  "type": "terrains:palm_tree",
+  "config": {
+    "dry_chance": 0.35
+  }
+}

@@ -1,0 +1,306 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:cache_2d",
+      "argument": {
+        "type": "minecraft:add",
+        "argument1": -0.50375,
+        "argument2": {
+          "type": "minecraft:range_choice",
+          "input": "terrains:overworld/continents",
+          "min_inclusive": -0.23999999463558197,
+          "max_exclusive": -0.03999999910593033,
+          "when_in_range": {
+            "type": "minecraft:add",
+            "argument1": {
+              "type": "minecraft:spline",
+              "spline": {
+                "coordinate": "terrains:overworld/continents",
+                "points": [
+                  {
+                    "location": -0.36,
+                    "value": -0.215,
+                    "derivative": 0.0
+                  },
+                  {
+                    "location": -0.29,
+                    "value": -0.168125,
+                    "derivative": 0.585937
+                  },
+                  {
+                    "location": -0.23,
+                    "value": -0.136875,
+                    "derivative": 0.0
+                  },
+                  {
+                    "location": -0.18,
+                    "value": -0.168125,
+                    "derivative": -0.78125
+                  },
+                  {
+                    "location": -0.12,
+                    "value": -0.230625,
+                    "derivative": -0.75
+                  },
+                  {
+                    "location": -0.04,
+                    "value": -0.2775,
+                    "derivative": -0.246711
+                  },
+                  {
+                    "location": 0.06,
+                    "value": -0.293125,
+                    "derivative": 0.0
+                  },
+                  {
+                    "location": 0.2,
+                    "value": -0.285313,
+                    "derivative": 0.095269
+                  },
+                  {
+                    "location": 0.32,
+                    "value": -0.24625,
+                    "derivative": 0.483252
+                  },
+                  {
+                    "location": 0.42,
+                    "value": -0.1525,
+                    "derivative": 1.041667
+                  },
+                  {
+                    "location": 0.5,
+                    "value": -0.05875,
+                    "derivative": 1.065341
+                  },
+                  {
+                    "location": 0.58,
+                    "value": 0.019375,
+                    "derivative": 0.868055
+                  },
+                  {
+                    "location": 0.66,
+                    "value": 0.081875,
+                    "derivative": 0.0
+                  }
+                ]
+              }
+            },
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": {
+                "type": "minecraft:mul",
+                "argument1": {
+                  "type": "minecraft:spline",
+                  "spline": {
+                    "coordinate": "terrains:overworld/continents",
+                    "points": [
+                      {
+                        "location": -0.24,
+                        "value": 0.0,
+                        "derivative": 0.0
+                      },
+                      {
+                        "location": -0.2,
+                        "value": 1.0,
+                        "derivative": 0.0
+                      },
+                      {
+                        "location": -0.1,
+                        "value": 1.0,
+                        "derivative": 0.0
+                      },
+                      {
+                        "location": -0.04,
+                        "value": 0.0,
+                        "derivative": 0.0
+                      }
+                    ]
+                  }
+                },
+                "argument2": {
+                  "type": "minecraft:spline",
+                  "spline": {
+                    "coordinate": {
+                      "type": "minecraft:noise",
+                      "noise": "terrains:fjord_skerries",
+                      "xz_scale": 0.8,
+                      "y_scale": 0.0
+                    },
+                    "points": [
+                      {
+                        "location": 0.34,
+                        "value": 0.0,
+                        "derivative": 0.0
+                      },
+                      {
+                        "location": 0.6,
+                        "value": 1.0,
+                        "derivative": 0.0
+                      }
+                    ]
+                  }
+                }
+              },
+              "argument2": {
+                "type": "minecraft:add",
+                "argument1": 0.081875,
+                "argument2": {
+                  "type": "minecraft:mul",
+                  "argument1": -1.0,
+                  "argument2": {
+                    "type": "minecraft:spline",
+                    "spline": {
+                      "coordinate": "terrains:overworld/continents",
+                      "points": [
+                        {
+                          "location": -0.36,
+                          "value": -0.215,
+                          "derivative": 0.0
+                        },
+                        {
+                          "location": -0.29,
+                          "value": -0.168125,
+                          "derivative": 0.585937
+                        },
+                        {
+                          "location": -0.23,
+                          "value": -0.136875,
+                          "derivative": 0.0
+                        },
+                        {
+                          "location": -0.18,
+                          "value": -0.168125,
+                          "derivative": -0.78125
+                        },
+                        {
+                          "location": -0.12,
+                          "value": -0.230625,
+                          "derivative": -0.75
+                        },
+                        {
+                          "location": -0.04,
+                          "value": -0.2775,
+                          "derivative": -0.246711
+                        },
+                        {
+                          "location": 0.06,
+                          "value": -0.293125,
+                          "derivative": 0.0
+                        },
+                        {
+                          "location": 0.2,
+                          "value": -0.285313,
+                          "derivative": 0.095269
+                        },
+                        {
+                          "location": 0.32,
+                          "value": -0.24625,
+                          "derivative": 0.483252
+                        },
+                        {
+                          "location": 0.42,
+                          "value": -0.1525,
+                          "derivative": 1.041667
+                        },
+                        {
+                          "location": 0.5,
+                          "value": -0.05875,
+                          "derivative": 1.065341
+                        },
+                        {
+                          "location": 0.58,
+                          "value": 0.019375,
+                          "derivative": 0.868055
+                        },
+                        {
+                          "location": 0.66,
+                          "value": 0.081875,
+                          "derivative": 0.0
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "when_out_of_range": {
+            "type": "minecraft:spline",
+            "spline": {
+              "coordinate": "terrains:overworld/continents",
+              "points": [
+                {
+                  "location": -0.36,
+                  "value": -0.215,
+                  "derivative": 0.0
+                },
+                {
+                  "location": -0.29,
+                  "value": -0.168125,
+                  "derivative": 0.585937
+                },
+                {
+                  "location": -0.23,
+                  "value": -0.136875,
+                  "derivative": 0.0
+                },
+                {
+                  "location": -0.18,
+                  "value": -0.168125,
+                  "derivative": -0.78125
+                },
+                {
+                  "location": -0.12,
+                  "value": -0.230625,
+                  "derivative": -0.75
+                },
+                {
+                  "location": -0.04,
+                  "value": -0.2775,
+                  "derivative": -0.246711
+                },
+                {
+                  "location": 0.06,
+                  "value": -0.293125,
+                  "derivative": 0.0
+                },
+                {
+                  "location": 0.2,
+                  "value": -0.285313,
+                  "derivative": 0.095269
+                },
+                {
+                  "location": 0.32,
+                  "value": -0.24625,
+                  "derivative": 0.483252
+                },
+                {
+                  "location": 0.42,
+                  "value": -0.1525,
+                  "derivative": 1.041667
+                },
+                {
+                  "location": 0.5,
+                  "value": -0.05875,
+                  "derivative": 1.065341
+                },
+                {
+                  "location": 0.58,
+                  "value": 0.019375,
+                  "derivative": 0.868055
+                },
+                {
+                  "location": 0.66,
+                  "value": 0.081875,
+                  "derivative": 0.0
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

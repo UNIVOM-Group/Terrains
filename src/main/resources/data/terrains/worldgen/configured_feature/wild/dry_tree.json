@@ -1,0 +1,11 @@
+{
+  "type": "terrains:dead_tree",
+  "config": {
+    "log": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:acacia_log", "Properties": {"axis": "y"}}},
+    "height": {"type": "minecraft:uniform", "value": {"min_inclusive": 3, "max_inclusive": 6}},
+    "branches": 0.5,
+    "lean": 0.6,
+    "gnarled": 1.0,
+    "roots": true
+  }
+}

@@ -21,19 +21,6 @@ import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.LongStream;
 
-/**
- * Operator commands for looking at the terrain without flying around:
- * <ul>
- *   <li>{@code /terrains map [radius] [step] [vanilla]}: biome and height map of the area around you, plus a
- *   statistics report, written to {@code <game folder>/terrains/}. With {@code vanilla} it maps the vanilla
- *   Default for this world's seed instead, for before/after comparisons.</li>
- *   <li>{@code /terrains compare [radius] [step]}: compares this world's overworld generator with the vanilla
- *   Default, block by block.</li>
- *   <li>{@code /terrains check}: checks which settings every world preset uses and compares the Terrains
- *   Default with vanilla for this world's seed and a few fixed seeds.</li>
- * </ul>
- * The work runs on background threads; results are reported in chat.
- */
 public final class TerrainsCommands {
     private static final int DEFAULT_RADIUS = 2048;
     private static final AtomicBoolean BUSY = new AtomicBoolean();
@@ -43,7 +30,7 @@ public final class TerrainsCommands {
 
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("terrains")
-                .requires(source -> source.hasPermission(2))
+                .requires(source -> source.hasPermission(4))
                 .then(Commands.literal("map")
                         .executes(context -> map(context.getSource(), DEFAULT_RADIUS, 0, false))
                         .then(Commands.argument("radius", IntegerArgumentType.integer(64, 16384))
@@ -159,8 +146,8 @@ public final class TerrainsCommands {
         MinecraftServer server = source.getServer();
         Thread thread = new Thread(() -> {
             try {
-                Component result = job.run(percent -> server.execute(
-                        () -> source.sendSuccess(() -> Component.translatable("terrains.command.progress", percent), false)));
+                Component result = Parallel.gently(() -> job.run(percent -> server.execute(
+                        () -> source.sendSuccess(() -> Component.translatable("terrains.command.progress", percent), false))));
                 server.execute(() -> source.sendSuccess(() -> result, false));
             } catch (Throwable t) {
                 Terrains.LOGGER.error("Terrains tool failed", t);
@@ -170,6 +157,7 @@ public final class TerrainsCommands {
             }
         }, "Terrains tool");
         thread.setDaemon(true);
+        thread.setPriority(Thread.MIN_PRIORITY);
         thread.start();
         return 1;
     }

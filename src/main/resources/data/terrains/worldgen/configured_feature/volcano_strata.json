@@ -1,0 +1,26 @@
+{
+  "type": "terrains:strata",
+  "config": {
+    "biomes": "#terrains:is_volcano",
+    "target": {
+      "predicate_type": "minecraft:block_match",
+      "block": "minecraft:stone"
+    },
+    "rocks": [
+      { "data": { "Name": "minecraft:basalt", "Properties": { "axis": "y" } }, "weight": 35 },
+      { "data": { "Name": "minecraft:tuff" }, "weight": 35 },
+      { "data": { "Name": "minecraft:smooth_basalt" }, "weight": 12 },
+      { "data": { "Name": "minecraft:blackstone" }, "weight": 10 },
+      { "data": { "Name": "minecraft:stone" }, "weight": 8 }
+    ],
+    "thickness": {
+      "type": "minecraft:uniform",
+      "value": { "min_inclusive": 2, "max_inclusive": 5 }
+    },
+    "reach": 6,
+    "fade": 6,
+    "min_y": 56,
+    "tilt": 4.0,
+    "salt": 9127
+  }
+}

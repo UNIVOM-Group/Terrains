@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "terrains:block/volcanic_ash"
+      },
+      {
+        "model": "terrains:block/volcanic_ash",
+        "y": 90
+      },
+      {
+        "model": "terrains:block/volcanic_ash",
+        "y": 180
+      },
+      {
+        "model": "terrains:block/volcanic_ash",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "feature": "terrains:wild/boulder_snowy",
+  "placement": [{"type": "minecraft:rarity_filter", "chance": 4}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}, {"type": "terrains:biome_in", "biomes": "#terrains:wild_snowy"}]
+}

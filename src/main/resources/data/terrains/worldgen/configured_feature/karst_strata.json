@@ -1,0 +1,20 @@
+{
+  "type": "terrains:strata",
+  "config": {
+    "biomes": "#terrains:is_karst",
+    "target": { "predicate_type": "minecraft:block_match", "block": "minecraft:stone" },
+    "rocks": [
+      { "data": { "Name": "minecraft:stone" }, "weight": 60 },
+      { "data": { "Name": "minecraft:andesite" }, "weight": 16 },
+      { "data": { "Name": "minecraft:diorite" }, "weight": 10 },
+      { "data": { "Name": "minecraft:calcite" }, "weight": 6 },
+      { "data": { "Name": "minecraft:tuff" }, "weight": 5 }
+    ],
+    "thickness": { "type": "minecraft:uniform", "value": { "min_inclusive": 2, "max_inclusive": 7 } },
+    "reach": 2,
+    "fade": 2,
+    "min_y": 58,
+    "tilt": 7.0,
+    "salt": 90211
+  }
+}

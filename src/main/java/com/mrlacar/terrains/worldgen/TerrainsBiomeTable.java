@@ -21,20 +21,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * The biome table of the Terrains Default overworld, read from {@value #RESOURCE} in the mod jar. The file explains
- * its own format; {@link TerrainsBiomeBuilder} turns it into the biome source's parameter list.
- */
 public final class TerrainsBiomeTable {
     public static final String RESOURCE = "/data/terrains/biome_table/overworld.json";
 
-    /** Roles with one biome per humidity column; each may have {@code _variant} and {@code _rare} replacements. */
     public static final List<String> ROLES = List.of("flat", "hill", "foothill", "plateau", "high_plateau", "slope", "peak",
             "beach", "riverside", "estuary");
-    /** Where a missing role takes its biomes from (riverside and estuary fall back per cell, when building). */
     private static final Map<String, String> FALLBACK = Map.of("hill", "flat", "foothill", "hill", "plateau", "hill",
             "high_plateau", "plateau", "slope", "plateau", "peak", "slope");
-    /** Roles whose cells may be null: the builder uses another role's biome there. */
     private static final Set<String> OPTIONAL_CELLS = Set.of("riverside", "estuary");
     private static final Set<String> ROW_KEYS = Set.of("name", "temperature", "shore", "river", "ocean", "deep_ocean");
     private static final Set<String> TOP_KEYS = Set.of("about", "humidity", "deep_dark_erosion_below", "rows");
@@ -51,16 +44,13 @@ public final class TerrainsBiomeTable {
         this.rows = rows;
     }
 
-    /** The same table with another erosion limit for the deep dark; the metrics use it to try limits. */
     public TerrainsBiomeTable withDeepDarkErosionBelow(float limit) {
         return new TerrainsBiomeTable(humidity, limit, rows);
     }
 
-    /** One biome per humidity column, with optional replacements. */
     public record Cell(ResourceKey<Biome> base, ResourceKey<Biome> variant, ResourceKey<Biome> rare) {
     }
 
-    /** One temperature band. */
     public record Row(String name, float temperatureMin, float temperatureMax, Map<String, Cell[]> roles,
                       ResourceKey<Biome> shore, ResourceKey<Biome> river, ResourceKey<Biome> ocean, ResourceKey<Biome> deepOcean) {
         public Cell cell(String role, int humidity) {
@@ -68,7 +58,6 @@ public final class TerrainsBiomeTable {
         }
     }
 
-    /** Humidity band edges, from -1 to 1. */
     public float[] humidity() {
         return humidity.clone();
     }
@@ -77,7 +66,6 @@ public final class TerrainsBiomeTable {
         return humidity.length - 1;
     }
 
-    /** Erosion below which the deep dark grows at the bottom of the world (vanilla: -0.375). */
     public float deepDarkErosionBelow() {
         return deepDarkErosionBelow;
     }
@@ -86,7 +74,6 @@ public final class TerrainsBiomeTable {
         return rows;
     }
 
-    /** Every biome the table names. */
     public Set<ResourceKey<Biome>> biomes() {
         Set<ResourceKey<Biome>> biomes = new LinkedHashSet<>();
         for (Row row : rows) {
@@ -107,7 +94,6 @@ public final class TerrainsBiomeTable {
         return biomes;
     }
 
-    /** The table shipped in the mod jar, read once. */
     public static synchronized TerrainsBiomeTable get() {
         if (loaded == null) {
             loaded = read();
@@ -128,7 +114,6 @@ public final class TerrainsBiomeTable {
         }
     }
 
-    /** Reads and checks a table; errors name the row and role at fault. */
     public static TerrainsBiomeTable parse(JsonObject json) {
         for (String key : json.keySet()) {
             if (!TOP_KEYS.contains(key)) {

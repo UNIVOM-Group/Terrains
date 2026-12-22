@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "terrains:block/alien_soil",
+    "side": "terrains:block/alien_turf_side",
+    "top": "terrains:block/alien_turf_top"
+  }
+}

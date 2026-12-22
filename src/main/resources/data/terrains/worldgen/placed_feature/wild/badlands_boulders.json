@@ -1,0 +1,11 @@
+{
+  "feature": "terrains:wild/badlands_boulder",
+  "placement": [
+    {"type": "minecraft:rarity_filter", "chance": 4},
+    {"type": "minecraft:in_square"},
+    {"type": "minecraft:count", "count": {"type": "minecraft:uniform", "value": {"min_inclusive": 1, "max_inclusive": 3}}},
+    {"type": "minecraft:random_offset", "xz_spread": {"type": "minecraft:uniform", "value": {"min_inclusive": -5, "max_inclusive": 5}}, "y_spread": 0},
+    {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"},
+    {"type": "terrains:biome_in", "biomes": "#terrains:wild_badlands"}
+  ]
+}

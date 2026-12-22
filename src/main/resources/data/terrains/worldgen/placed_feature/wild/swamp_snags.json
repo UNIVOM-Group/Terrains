@@ -1,0 +1,9 @@
+{
+  "feature": "terrains:wild/swamp_snag",
+  "placement": [
+    {"type": "minecraft:count", "count": 2},
+    {"type": "minecraft:in_square"},
+    {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"},
+    {"type": "terrains:biome_in", "biomes": "#terrains:wild_swamp"}
+  ]
+}

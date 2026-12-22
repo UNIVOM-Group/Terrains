@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "terrains:block/charred_log_top",
+    "side": "terrains:block/charred_log"
+  }
+}

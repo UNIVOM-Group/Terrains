@@ -18,14 +18,6 @@ loom {
     }
 
     runs {
-        // Headless self-check (Gradle task runTerrainsCheck): starts Forge's data generator, which loads all
-        // mods but opens no window and starts no server. Terrains then loads the world presets and worldgen
-        // data like a server would, checks that only the Default preset changed, measures the Default's terrain
-        // against vanilla's, renders maps and exits. -PterrainsCheck=quick runs a shorter version;
-        // -PterrainsCheck=carving runs only the checks and the quick carver measurement (carving.txt);
-        // -PterrainsCheck=biomes only the biome metrics on all four seeds (biomes.txt); -PterrainsCheck=maps the
-        // wide maps of seed 0 (terrain 32,768 blocks, biomes 131,072 blocks; Terrains and vanilla).
-        // Results: run/terrains-check/terrains/<date-time>-headless-check/ (or -quick-check/)
         terrainsCheck {
             data()
             name 'Terrains Check'
@@ -34,10 +26,6 @@ loom {
             programArgs '--mod', 'terrains', '--output', file('run/terrains-check/datagen-output').absolutePath
         }
 
-        // Terrain-shape generator (Gradle task runTerrainsGenerate): same headless launch; writes the terrain
-        // JSON under src/main/resources/data/terrains/worldgen from TerrainShape.java and exits. Run
-        // runTerrainsCheck afterwards to measure the result.
-        // Report: run/terrains-generate/terrains/<date-time>-generate/report.txt
         terrainsGenerate {
             data()
             name 'Terrains Generate'
@@ -49,17 +37,60 @@ loom {
 }
 
 repositories {
-    // Add repositories to retrieve artifacts from in here.
-    // You should only use this when depending on other mods because
-    // Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
-    // See https://docs.gradle.org/current/userguide/declaring_repositories.html
-    // for more information about repositories.
+    maven {
+        url = 'https://maven.teamresourceful.com/repository/maven-public/'
+        content {
+            includeGroup 'earth.terrarium.adastra'
+            includeGroup 'earth.terrarium.botarium'
+            includeGroup 'com.teamresourceful'
+            includeGroup 'com.teamresourceful.resourcefullib'
+            includeGroup 'com.teamresourceful.resourcefulconfig'
+        }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
+}
+
+configurations {
+    xaeroBundle {
+        transitive = false
+    }
 }
 
 dependencies {
     minecraft "net.minecraft:minecraft:$project.minecraft_version"
     mappings loom.officialMojangMappings()
     forge "net.minecraftforge:forge:$project.forge_version"
+
+    modImplementation("earth.terrarium.adastra:ad_astra-forge-$project.minecraft_version:$project.ad_astra_version") {
+        transitive = false
+    }
+    modImplementation "com.teamresourceful.resourcefullib:resourcefullib-forge-$project.minecraft_version:$project.resourceful_lib_version"
+    modImplementation "com.teamresourceful.resourcefulconfig:resourcefulconfig-forge-$project.minecraft_version:$project.resourceful_config_version"
+    modImplementation "earth.terrarium.botarium:botarium-forge-$project.minecraft_version:$project.botarium_version"
+    modLocalRuntime "io.github.llamalad7:mixinextras-forge:$project.mixin_extras_version"
+    forgeRuntimeLibrary "io.github.llamalad7:mixinextras-common:$project.mixin_extras_version"
+    forgeRuntimeLibrary "javazoom:jlayer:1.0.1"
+    forgeRuntimeLibrary "com.teamresourceful:yabn:1.0.3"
+    forgeRuntimeLibrary "com.teamresourceful:bytecodecs:1.0.2"
+
+    modLocalRuntime "maven.modrinth:xaeros-minimap:$project.xaeros_minimap_version"
+    modLocalRuntime "maven.modrinth:xaeros-world-map:$project.xaeros_world_map_version"
+    xaeroBundle "maven.modrinth:xaeros-minimap:$project.xaeros_minimap_version"
+    modLocalRuntime files(provider {
+        zipTree(configurations.xaeroBundle.singleFile).matching {
+            include 'META-INF/jarjar/xaerolib-*.jar'
+        }.files
+    })
 }
 
 processResources {
@@ -71,9 +102,6 @@ processResources {
 }
 
 java {
-    // Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
-    // if it is present.
-    // If you remove this line, sources will not be generated.
     withSourcesJar()
 
     sourceCompatibility = JavaVersion.VERSION_17
@@ -84,7 +112,14 @@ tasks.withType(JavaCompile).configureEach {
     it.options.release = 17
 }
 
-// Configure Maven publishing.
+tasks.named('jar') {
+    exclude 'com/mrlacar/terrains/tools/**'
+}
+
+tasks.named('sourcesJar') {
+    exclude 'com/mrlacar/terrains/tools/**'
+}
+
 publishing {
     publications {
         mavenJava(MavenPublication) {
@@ -92,11 +127,6 @@ publishing {
         }
     }
 
-    // See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
     repositories {
-        // Add repositories to publish to here.
-        // Notice: This block does NOT have the same function as the block in the top level.
-        // The repositories here will be used for publishing your artifact, not for
-        // retrieving dependencies.
     }
 }

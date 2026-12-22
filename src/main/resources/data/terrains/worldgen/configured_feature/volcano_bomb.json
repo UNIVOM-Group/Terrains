@@ -1,0 +1,4 @@
+{
+  "type": "terrains:rock_form",
+  "config": {"form": "boulder", "radius": {"type": "minecraft:uniform", "value": {"min_inclusive": 1, "max_inclusive": 2}}, "height": {"type": "minecraft:uniform", "value": {"min_inclusive": 2, "max_inclusive": 4}}, "bands": {"rocks": [{"Name": "minecraft:blackstone"}, {"Name": "minecraft:blackstone"}, {"Name": "minecraft:basalt", "Properties": {"axis": "y"}}, {"Name": "minecraft:tuff"}], "single": true}}
+}

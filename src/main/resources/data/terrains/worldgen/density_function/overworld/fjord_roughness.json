@@ -1,0 +1,19 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:range_choice",
+      "input": "terrains:overworld/fjord_distance",
+      "min_inclusive": 0.0,
+      "max_exclusive": 193600.0,
+      "when_in_range": {
+        "type": "minecraft:noise",
+        "noise": "terrains:fjord_walls",
+        "xz_scale": 1.15,
+        "y_scale": 0.0
+      },
+      "when_out_of_range": 0.0
+    }
+  }
+}

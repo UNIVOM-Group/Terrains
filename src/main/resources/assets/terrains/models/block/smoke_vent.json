@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "terrains:block/smoke_vent_side",
+    "side": "terrains:block/smoke_vent_side",
+    "top": "terrains:block/smoke_vent_top"
+  }
+}

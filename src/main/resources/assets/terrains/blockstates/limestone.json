@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "terrains:block/limestone"
+      },
+      {
+        "model": "terrains:block/limestone",
+        "y": 90
+      },
+      {
+        "model": "terrains:block/limestone",
+        "y": 180
+      },
+      {
+        "model": "terrains:block/limestone",
+        "y": 270
+      }
+    ]
+  }
+}

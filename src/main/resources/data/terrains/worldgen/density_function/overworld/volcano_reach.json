@@ -1,0 +1,21 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:cache_2d",
+      "argument": {
+        "type": "terrains:volcano",
+        "output": "reach",
+        "noise": "terrains:volcano",
+        "continents": "terrains:overworld/continents",
+        "erosion": "terrains:overworld/erosion",
+        "ridges": "terrains:overworld/ridges_folded",
+        "fjord": "terrains:overworld/fjord_shoulder",
+        "base": "terrains:overworld/base_offset",
+        "rivers": "terrains:overworld/river_ridges",
+        "lake": "terrains:overworld/lake"
+      }
+    }
+  }
+}

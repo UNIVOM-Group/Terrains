@@ -1,0 +1,167 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:cache_2d",
+      "argument": {
+        "type": "minecraft:spline",
+        "spline": {
+          "coordinate": {
+            "type": "minecraft:mul",
+            "argument1": {
+              "type": "minecraft:mul",
+              "argument1": {
+                "type": "minecraft:spline",
+                "spline": {
+                  "coordinate": "terrains:overworld/temperature",
+                  "points": [
+                    {
+                      "location": 0.12,
+                      "value": 0.0,
+                      "derivative": 0.0
+                    },
+                    {
+                      "location": 0.2,
+                      "value": 1.0,
+                      "derivative": 0.0
+                    }
+                  ]
+                }
+              },
+              "argument2": {
+                "type": "minecraft:mul",
+                "argument1": {
+                  "type": "minecraft:spline",
+                  "spline": {
+                    "coordinate": "terrains:overworld/vegetation",
+                    "points": [
+                      {
+                        "location": -0.1,
+                        "value": 1.0,
+                        "derivative": 0.0
+                      },
+                      {
+                        "location": 0.0,
+                        "value": 0.0,
+                        "derivative": 0.0
+                      }
+                    ]
+                  }
+                },
+                "argument2": {
+                  "type": "minecraft:mul",
+                  "argument1": {
+                    "type": "minecraft:spline",
+                    "spline": {
+                      "coordinate": "terrains:overworld/terrain_erosion",
+                      "points": [
+                        {
+                          "location": -0.5,
+                          "value": 0.0,
+                          "derivative": 0.0
+                        },
+                        {
+                          "location": -0.42,
+                          "value": 1.0,
+                          "derivative": 0.0
+                        },
+                        {
+                          "location": 0.08,
+                          "value": 1.0,
+                          "derivative": 0.0
+                        },
+                        {
+                          "location": 0.18,
+                          "value": 0.0,
+                          "derivative": 0.0
+                        }
+                      ]
+                    }
+                  },
+                  "argument2": {
+                    "type": "minecraft:spline",
+                    "spline": {
+                      "coordinate": "terrains:overworld/terrain_continents",
+                      "points": [
+                        {
+                          "location": -0.1,
+                          "value": 0.0,
+                          "derivative": 0.0
+                        },
+                        {
+                          "location": -0.02,
+                          "value": 1.0,
+                          "derivative": 0.0
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": {
+                "type": "minecraft:spline",
+                "spline": {
+                  "coordinate": {
+                    "type": "minecraft:noise",
+                    "noise": "terrains:painted_hills_region",
+                    "xz_scale": 0.32,
+                    "y_scale": 0.0
+                  },
+                  "points": [
+                    {
+                      "location": 0.1,
+                      "value": 0.0,
+                      "derivative": 0.0
+                    },
+                    {
+                      "location": 0.22,
+                      "value": 1.0,
+                      "derivative": 0.0
+                    }
+                  ]
+                }
+              },
+              "argument2": {
+                "type": "minecraft:mul",
+                "argument1": {
+                  "type": "minecraft:add",
+                  "argument1": 1.0,
+                  "argument2": {
+                    "type": "minecraft:mul",
+                    "argument1": -1.0,
+                    "argument2": "terrains:overworld/volcano_reach"
+                  }
+                },
+                "argument2": {
+                  "type": "minecraft:add",
+                  "argument1": 1.0,
+                  "argument2": {
+                    "type": "minecraft:mul",
+                    "argument1": -1.0,
+                    "argument2": "terrains:overworld/desert"
+                  }
+                }
+              }
+            }
+          },
+          "points": [
+            {
+              "location": 0.25,
+              "value": 0.0,
+              "derivative": 0.0
+            },
+            {
+              "location": 0.6,
+              "value": 1.0,
+              "derivative": 0.0
+            }
+          ]
+        }
+      }
+    }
+  }
+}

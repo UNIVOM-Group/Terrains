@@ -1,0 +1,44 @@
+{
+  "type": "terrains:giant_log",
+  "config": {
+    "log": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "minecraft:dark_oak_log",
+            "Properties": {
+              "axis": "x"
+            }
+          },
+          "weight": 3
+        },
+        {
+          "data": {
+            "Name": "minecraft:oak_log",
+            "Properties": {
+              "axis": "x"
+            }
+          },
+          "weight": 2
+        }
+      ]
+    },
+    "wood": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:dark_oak_wood",
+        "Properties": {
+          "axis": "y"
+        }
+      }
+    },
+    "length": {
+      "type": "minecraft:uniform",
+      "value": {
+        "min_inclusive": 9,
+        "max_inclusive": 16
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:simple_random_selector",
+  "config": {
+    "features": [
+      {"feature": {"type": "terrains:rock_blob", "config": {"state": {"Name": "minecraft:mossy_cobblestone"}}}, "placement": []},
+      {"feature": {"type": "terrains:rock_blob", "config": {"state": {"Name": "minecraft:mossy_cobblestone"}}}, "placement": []},
+      {"feature": {"type": "terrains:rock_blob", "config": {"state": {"Name": "minecraft:cobblestone"}}}, "placement": []},
+      {"feature": {"type": "terrains:rock_blob", "config": {"state": {"Name": "minecraft:andesite"}}}, "placement": []},
+      {"feature": {"type": "terrains:rock_blob", "config": {"state": {"Name": "minecraft:stone"}}}, "placement": []}
+    ]
+  }
+}

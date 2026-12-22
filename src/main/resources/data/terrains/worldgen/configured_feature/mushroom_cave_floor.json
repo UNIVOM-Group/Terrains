@@ -1,0 +1,43 @@
+{
+  "type": "minecraft:vegetation_patch",
+  "config": {
+    "surface": "floor",
+    "replaceable": "#minecraft:moss_replaceable",
+    "ground_state": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        { "data": { "Name": "minecraft:rooted_dirt" }, "weight": 3 },
+        { "data": { "Name": "minecraft:coarse_dirt" }, "weight": 2 }
+      ]
+    },
+    "depth": { "type": "minecraft:uniform", "value": { "min_inclusive": 1, "max_inclusive": 3 } },
+    "extra_bottom_block_chance": 0.0,
+    "vertical_range": 6,
+    "vegetation_chance": 0.06,
+    "xz_radius": { "type": "minecraft:uniform", "value": { "min_inclusive": 4, "max_inclusive": 8 } },
+    "extra_edge_column_chance": 0.4,
+    "vegetation_feature": {
+      "feature": {
+        "type": "minecraft:block_column",
+        "config": {
+          "direction": "up",
+          "allowed_placement": { "type": "minecraft:matching_blocks", "blocks": "minecraft:air" },
+          "prioritize_tip": false,
+          "layers": [
+            {
+              "height": 1,
+              "provider": {
+                "type": "minecraft:weighted_state_provider",
+                "entries": [
+                  { "data": { "Name": "minecraft:brown_mushroom" }, "weight": 3 },
+                  { "data": { "Name": "minecraft:red_mushroom" }, "weight": 2 }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "placement": []
+    }
+  }
+}

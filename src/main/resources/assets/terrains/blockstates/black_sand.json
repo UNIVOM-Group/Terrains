@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "terrains:block/black_sand"
+      },
+      {
+        "model": "terrains:block/black_sand",
+        "y": 90
+      },
+      {
+        "model": "terrains:block/black_sand",
+        "y": 180
+      },
+      {
+        "model": "terrains:block/black_sand",
+        "y": 270
+      }
+    ]
+  }
+}

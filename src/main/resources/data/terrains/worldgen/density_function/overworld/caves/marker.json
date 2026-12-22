@@ -1,0 +1,10 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "terrains:cave_marker",
+    "column": "terrains:overworld/caves/column",
+    "depth": "terrains:overworld/depth",
+    "surface": "terrains:overworld/biome_ridges",
+    "open": "terrains:overworld/karst_pit"
+  }
+}

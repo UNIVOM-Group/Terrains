@@ -5,8 +5,15 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mrlacar.terrains.Terrains;
+import com.mrlacar.terrains.worldgen.Fjords;
+import com.mrlacar.terrains.worldgen.KarstShape;
+import com.mrlacar.terrains.worldgen.FlatRelief;
+import com.mrlacar.terrains.worldgen.NaturalShape;
+import com.mrlacar.terrains.worldgen.PaintedShape;
+import com.mrlacar.terrains.worldgen.ShieldShape;
 import com.mrlacar.terrains.worldgen.TerrainClimate;
 import com.mrlacar.terrains.worldgen.TerrainShape;
+import com.mrlacar.terrains.worldgen.ValleyShape;
 import com.mrlacar.terrains.worldgen.TerrainsBiomeTable;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -15,7 +22,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
-import net.minecraft.world.level.levelgen.NoiseRouter;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
@@ -23,6 +29,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -32,26 +39,16 @@ import java.util.SplittableRandom;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
 
-/**
- * Writes the generated worldgen JSON of the Terrains Default from {@link TerrainShape} (terrain shape, phase 1) and
- * {@link TerrainClimate} (climate, phase 2), Gradle task {@code runTerrainsGenerate}, through the data generator
- * launch like the headless check.
- *
- * <p>It samples vanilla's erosion and temperature and the new noises for the fixed seeds to work out the remaps,
- * builds every generated file from vanilla's functions and writes them into the source resources. Run the
- * headless check afterwards: it loads the new files and measures the result.
- */
 public final class TerrainShapeGenerator {
-    /** JVM property holding the resources folder to write into ({@code src/main/resources}). */
     public static final String PROPERTY = "terrains.generate";
     private static final int SAMPLES_PER_SEED = 150_000;
     private static final int SAMPLE_RADIUS = 150_000;
-    /** Climate zones are 2.5 times larger than vanilla's: sample them over a larger area. */
     private static final int CLIMATE_SAMPLE_RADIUS = 400_000;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     private static final ResourceLocation OFFSET = vanillaFunction("overworld/offset");
     private static final ResourceLocation FACTOR = vanillaFunction("overworld/factor");
+    private static final ResourceLocation JAGGEDNESS = vanillaFunction("overworld/jaggedness");
     private static final ResourceLocation SLOPED_CHEESE = vanillaFunction("overworld/sloped_cheese");
     private static final ResourceLocation ENTRANCES = vanillaFunction("overworld/caves/entrances");
     private static final ResourceLocation NOODLE = vanillaFunction("overworld/caves/noodle");
@@ -59,26 +56,25 @@ public final class TerrainShapeGenerator {
     private TerrainShapeGenerator() {
     }
 
-    /** Vanilla files the generated ones are built from. */
     static List<ResourceLocation> vanillaSources() {
-        return List.of(OFFSET, FACTOR, SLOPED_CHEESE, ENTRANCES, NOODLE);
+        return List.of(OFFSET, FACTOR, JAGGEDNESS, SLOPED_CHEESE, ENTRANCES, NOODLE);
     }
 
     private static ResourceLocation vanillaFunction(String name) {
         return ResourceLocation.fromNamespaceAndPath("minecraft", "worldgen/density_function/" + name + ".json");
     }
 
-    /** Generates and writes the files; returns the report. */
     static String run(RegistryAccess access, Map<ResourceLocation, JsonObject> sources, Path resources, Consumer<String> progress) throws IOException {
         Path worldgen = resources.resolve("data").resolve(Terrains.MOD_ID).resolve("worldgen");
         StringBuilder report = new StringBuilder("Terrains worldgen generation (terrain shape and climate)\n");
         report.append("written into ").append(worldgen).append("\n\n");
 
-        // The remaps are measured on the noises as loaded, so new noise files have to be loaded by a second run.
         Registry<NormalNoise.NoiseParameters> noises = access.registryOrThrow(Registries.NOISE);
         boolean erosionCurrent = current(noises, "erosion", TerrainShape.EROSION_FIRST_OCTAVE, TerrainShape.EROSION_AMPLITUDES);
         boolean temperatureCurrent = current(noises, "temperature", TerrainClimate.TEMPERATURE_FIRST_OCTAVE, TerrainClimate.TEMPERATURE_AMPLITUDES);
-        if (!erosionCurrent || !temperatureCurrent) {
+        boolean swellCurrent = current(noises, "flat_swell", FlatRelief.SWELL_FIRST_OCTAVE, FlatRelief.SWELL_AMPLITUDES);
+        boolean knollsCurrent = current(noises, "flat_knolls", FlatRelief.KNOLLS_FIRST_OCTAVE, FlatRelief.KNOLLS_AMPLITUDES);
+        if (!erosionCurrent || !temperatureCurrent || !swellCurrent || !knollsCurrent) {
             if (!erosionCurrent) {
                 write(worldgen, "noise/erosion.json", TerrainShape.erosionNoiseParameters());
                 report.append("The erosion noise (noise/erosion.json) was missing or out of date and has been written.\n");
@@ -86,6 +82,14 @@ public final class TerrainShapeGenerator {
             if (!temperatureCurrent) {
                 write(worldgen, "noise/temperature.json", TerrainClimate.temperatureNoiseParameters());
                 report.append("The temperature noise (noise/temperature.json) was missing or out of date and has been written.\n");
+            }
+            if (!swellCurrent) {
+                write(worldgen, "noise/flat_swell.json", FlatRelief.noiseParameters(FlatRelief.SWELL_FIRST_OCTAVE, FlatRelief.SWELL_AMPLITUDES));
+                report.append("The flat land swell noise (noise/flat_swell.json) was missing or out of date and has been written.\n");
+            }
+            if (!knollsCurrent) {
+                write(worldgen, "noise/flat_knolls.json", FlatRelief.noiseParameters(FlatRelief.KNOLLS_FIRST_OCTAVE, FlatRelief.KNOLLS_AMPLITUDES));
+                report.append("The flat land knoll noise (noise/flat_knolls.json) was missing or out of date and has been written.\n");
             }
             report.append("Run runTerrainsGenerate once more: the remaps have to be measured on the new noises.\n");
             return report.toString();
@@ -162,20 +166,122 @@ public final class TerrainShapeGenerator {
                     temperatureRemap.locations()[i], temperatureRemap.values()[i], temperatureRemap.derivatives()[i]));
         }
 
+        progress.accept("sampling the flat land relief noises");
+        FlatRelief.Quantiles relief = relief(access, vanillaSettings, seeds, report);
+
         progress.accept("writing files");
-        TerrainShape.Vanilla vanillaFunctions = new TerrainShape.Vanilla(sources.get(OFFSET), sources.get(FACTOR), sources.get(SLOPED_CHEESE),
+        TerrainShape.Vanilla vanillaFunctions = new TerrainShape.Vanilla(sources.get(OFFSET), sources.get(FACTOR), sources.get(JAGGEDNESS), sources.get(SLOPED_CHEESE),
                 sources.get(ENTRANCES), sources.get(NOODLE));
-        Map<String, JsonElement> files = new LinkedHashMap<>(TerrainShape.files(vanillaFunctions, remap));
+        Map<String, JsonElement> files = new LinkedHashMap<>(TerrainShape.files(vanillaFunctions, remap, relief));
         files.putAll(TerrainClimate.files(temperatureRemap));
         report.append("\nFlat land across the ridges value (river middle -1, plain middle 1; about 50 blocks per 1.0)\n");
         report.append(TerrainShape.flatProfileReport(vanillaFunctions.offset()));
+        report.append("\nSea floor across continentalness, away from river channels (phase 4)\n");
+        report.append(TerrainShape.seaFloorReport());
 
+        report.append(naturalNoises(access, noises, vanillaSettings, seeds));
         report.append("\nFiles\n");
         for (Map.Entry<String, JsonElement> file : files.entrySet()) {
-            int bytes = write(worldgen, file.getKey(), file.getValue());
+            JsonElement json = file.getKey().startsWith("density_function/") ? shared(file.getValue()) : file.getValue();
+            int bytes = write(worldgen, file.getKey(), json);
             report.append(String.format(Locale.ROOT, "  %-55s %8d bytes%n", file.getKey(), bytes));
         }
         return report.toString();
+    }
+
+    private static FlatRelief.Quantiles relief(RegistryAccess access, NoiseGeneratorSettings settings, long[] seeds, StringBuilder report) {
+        DensityFunction swell = Densities.decode(access, FlatRelief.swellNoise().toString());
+        DensityFunction knolls = Densities.decode(access, FlatRelief.knollsNoise().toString());
+        int n = seeds.length * SAMPLES_PER_SEED;
+        double[] swellValues = new double[n];
+        double[] knollValues = new double[n];
+        for (int s = 0; s < seeds.length; s++) {
+            DensityFunction swellAt = Densities.wired(access, settings, swell, seeds[s]);
+            DensityFunction knollsAt = Densities.wired(access, settings, knolls, seeds[s]);
+            SplittableRandom random = new SplittableRandom(seeds[s] ^ 0x7E11_EF00_F1A7L);
+            int[] xs = new int[SAMPLES_PER_SEED];
+            int[] zs = new int[SAMPLES_PER_SEED];
+            for (int i = 0; i < SAMPLES_PER_SEED; i++) {
+                xs[i] = random.nextInt(-SAMPLE_RADIUS, SAMPLE_RADIUS);
+                zs[i] = random.nextInt(-SAMPLE_RADIUS, SAMPLE_RADIUS);
+            }
+            int offset = s * SAMPLES_PER_SEED;
+            IntStream.range(0, SAMPLES_PER_SEED).parallel().forEach(i -> {
+                DensityFunction.SinglePointContext point = new DensityFunction.SinglePointContext(xs[i], 0, zs[i]);
+                swellValues[offset + i] = swellAt.compute(point);
+                knollValues[offset + i] = knollsAt.compute(point);
+            });
+        }
+        double[] swellSorted = sorted(swellValues);
+        double[] knollSorted = sorted(knollValues);
+        double[] swellQuantiles = new double[FlatRelief.SWELL_SHARES.length];
+        for (int i = 0; i < swellQuantiles.length; i++) {
+            swellQuantiles[i] = TerrainShape.quantile(swellSorted, FlatRelief.SWELL_SHARES[i]);
+        }
+        double[] knollQuantiles = new double[FlatRelief.KNOLL_SHARES.length];
+        for (int i = 0; i < knollQuantiles.length; i++) {
+            knollQuantiles[i] = TerrainShape.quantile(knollSorted, FlatRelief.KNOLL_SHARES[i]);
+        }
+        FlatRelief.Quantiles quantiles = new FlatRelief.Quantiles(swellQuantiles, knollQuantiles);
+        double[] blocks = new double[n];
+        for (int i = 0; i < n; i++) {
+            blocks[i] = FlatRelief.blocks(quantiles, swellValues[i], knollValues[i]);
+        }
+        Arrays.parallelSort(blocks);
+        report.append(String.format(Locale.ROOT, "%nFlat land relief, %d random points per seed within %d blocks of (0, 0);"
+                + " blocks above or below the plain (surface %.2f) before the fades%n", SAMPLES_PER_SEED, SAMPLE_RADIUS, FlatRelief.PLAIN_SURFACE));
+        report.append("  swell noise (share, noise value, blocks):");
+        for (int i = 0; i < swellQuantiles.length; i++) {
+            report.append(String.format(Locale.ROOT, "  %.3f %.4f %+.1f", FlatRelief.SWELL_SHARES[i], swellQuantiles[i], FlatRelief.SWELL_BLOCKS[i]));
+        }
+        report.append("\n  knoll noise (share, noise value, blocks):");
+        for (int i = 0; i < knollQuantiles.length; i++) {
+            report.append(String.format(Locale.ROOT, "  %.3f %.4f %+.1f", FlatRelief.KNOLL_SHARES[i], knollQuantiles[i], FlatRelief.KNOLL_BLOCKS[i]));
+        }
+        report.append(String.format(Locale.ROOT, "%n  relief p01 %+.1f, p10 %+.1f, p50 %+.1f, p90 %+.1f, p99 %+.1f; knolls (3+ blocks up) %.1f %%,"
+                        + " hollows (1.5+ blocks down) %.1f %%%n",
+                TerrainShape.quantile(blocks, 0.01), TerrainShape.quantile(blocks, 0.1), TerrainShape.quantile(blocks, 0.5), TerrainShape.quantile(blocks, 0.9),
+                TerrainShape.quantile(blocks, 0.99), 100 * (1 - TerrainShape.fractionBelow(blocks, 3.0)), 100 * TerrainShape.fractionBelow(blocks, -1.5)));
+        return quantiles;
+    }
+
+    private static String naturalNoises(RegistryAccess access, Registry<NormalNoise.NoiseParameters> noises, NoiseGeneratorSettings settings, long[] seeds) {
+        StringBuilder out = new StringBuilder("\nNoises of the natural shapes: values at the shares 0.01 0.025 0.05 0.1 0.25 0.5 0.75 0.9 0.95 0.975 0.99\n");
+        double[] shares = {0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.975, 0.99};
+        List<NaturalShape.Noise> all = new ArrayList<>(NaturalShape.NOISES);
+        all.addAll(Fjords.NOISES);
+        all.addAll(KarstShape.NOISES);
+        all.addAll(ValleyShape.NOISES);
+        all.addAll(ShieldShape.NOISES);
+        all.addAll(PaintedShape.NOISES);
+        for (NaturalShape.Noise noise : all) {
+            if (!current(noises, noise.name(), noise.firstOctave(), noise.amplitudes())) {
+                out.append(String.format(Locale.ROOT, "  %-16s new, run runTerrainsGenerate once more to measure it%n", noise.name()));
+                continue;
+            }
+            DensityFunction function = Densities.decode(access, NaturalShape.noise(noise).toString());
+            double[] values = new double[seeds.length * SAMPLES_PER_SEED];
+            for (int s = 0; s < seeds.length; s++) {
+                DensityFunction at = Densities.wired(access, settings, function, seeds[s]);
+                SplittableRandom random = new SplittableRandom(seeds[s] ^ 0x5E1F_0A7EL);
+                int[] xs = new int[SAMPLES_PER_SEED];
+                int[] zs = new int[SAMPLES_PER_SEED];
+                for (int i = 0; i < SAMPLES_PER_SEED; i++) {
+                    xs[i] = random.nextInt(-SAMPLE_RADIUS, SAMPLE_RADIUS);
+                    zs[i] = random.nextInt(-SAMPLE_RADIUS, SAMPLE_RADIUS);
+                }
+                int offset = s * SAMPLES_PER_SEED;
+                IntStream.range(0, SAMPLES_PER_SEED).parallel()
+                        .forEach(i -> values[offset + i] = at.compute(new DensityFunction.SinglePointContext(xs[i], 0, zs[i])));
+            }
+            double[] sorted = sorted(values);
+            out.append(String.format(Locale.ROOT, "  %-16s", noise.name()));
+            for (double share : shares) {
+                out.append(String.format(Locale.ROOT, " %6.3f", TerrainShape.quantile(sorted, share)));
+            }
+            out.append("\n");
+        }
+        return out.toString();
     }
 
     private static boolean current(Registry<NormalNoise.NoiseParameters> noises, String name, int firstOctave, double[] amplitudes) {
@@ -183,7 +289,6 @@ public final class TerrainShapeGenerator {
         return loaded != null && loaded.firstOctave() == firstOctave && Arrays.equals(loaded.amplitudes().toDoubleArray(), amplitudes);
     }
 
-    /** Sorted values of a vanilla function and of its replacement at the same random points. */
     private record Samples(double[] vanilla, double[] fresh) {
     }
 
@@ -223,7 +328,6 @@ public final class TerrainShapeGenerator {
         return copy;
     }
 
-    /** Share of sorted values in [from, to). */
     private static double share(double[] sorted, double from, double to) {
         return TerrainShape.fractionBelow(sorted, to) - TerrainShape.fractionBelow(sorted, from);
     }
@@ -231,6 +335,13 @@ public final class TerrainShapeGenerator {
     private static double fractionMappedBelow(double[] noise, TerrainShape.ErosionRemap remap, double limit) {
         long count = Arrays.stream(noise).parallel().filter(value -> remap.apply(value) < limit).count();
         return (double) count / noise.length;
+    }
+
+    private static JsonElement shared(JsonElement function) {
+        JsonObject wrapper = new JsonObject();
+        wrapper.addProperty("type", "terrains:shared");
+        wrapper.add("argument", function);
+        return wrapper;
     }
 
     private static int write(Path worldgen, String relative, JsonElement json) throws IOException {

@@ -1,0 +1,5 @@
+{"type": "terrains:ground_patch", "config": {"biomes": ["minecraft:jagged_peaks", "minecraft:frozen_peaks"], "patch_size": 9, "channel": 117, "ragged": 0.35, "replace": ["minecraft:snow_block", "minecraft:packed_ice", "minecraft:stone"], "patches": [
+  {"state": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:stone"}, "weight": 4}, {"data": {"Name": "minecraft:andesite"}, "weight": 2}, {"data": {"Name": "minecraft:tuff"}, "weight": 1}]}, "threshold": 0.3},
+  {"state": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:packed_ice"}, "weight": 4}, {"data": {"Name": "minecraft:ice"}, "weight": 1}]}, "threshold": 0.36},
+  {"state": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:gravel"}, "weight": 3}, {"data": {"Name": "minecraft:andesite"}, "weight": 1}, {"data": {"Name": "minecraft:cobblestone"}, "weight": 1}]}, "threshold": 0.42}
+]}}

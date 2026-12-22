@@ -1,0 +1,16 @@
+{
+  "type": "terrains:conifer_stand",
+  "config": {
+    "trunk": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:spruce_log", "Properties": {"axis": "y"}}},
+    "leaves": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:spruce_leaves", "Properties": {"distance": "7", "persistent": "false", "waterlogged": "false"}}},
+    "snag": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:acacia_wood", "Properties": {"axis": "y"}}},
+    "foot": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:birch_wood", "Properties": {"axis": "y"}}},
+    "ground": ["minecraft:grass_block", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:dirt", "minecraft:gravel", "terrains:orange_microbial_mat", "terrains:yellow_microbial_mat", "terrains:brown_microbial_mat"],
+    "count": {"type": "minecraft:uniform", "value": {"min_inclusive": 2, "max_inclusive": 6}},
+    "height": {"type": "minecraft:uniform", "value": {"min_inclusive": 5, "max_inclusive": 13}},
+    "spread": 7,
+    "spacing": 4,
+    "dead": 1.0,
+    "fallen": 2
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:cache_2d",
+      "argument": {
+        "type": "minecraft:range_choice",
+        "input": "terrains:overworld/fjord_shoulder",
+        "min_inclusive": 1.0E-4,
+        "max_exclusive": 100.0,
+        "when_in_range": {
+          "type": "minecraft:add",
+          "argument1": "terrains:overworld/base_offset",
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": "terrains:overworld/fjord_shoulder",
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": {
+                "type": "minecraft:spline",
+                "spline": {
+                  "coordinate": "terrains:overworld/base_offset",
+                  "points": [
+                    {
+                      "location": -0.29687503,
+                      "value": 0.96875,
+                      "derivative": 0.0
+                    },
+                    {
+                      "location": 0.75781244,
+                      "value": 0,
+                      "derivative": 0.0
+                    }
+                  ]
+                }
+              },
+              "argument2": {
+                "type": "minecraft:clamp",
+                "input": {
+                  "type": "minecraft:add",
+                  "argument1": 0.86,
+                  "argument2": {
+                    "type": "minecraft:add",
+                    "argument1": {
+                      "type": "minecraft:mul",
+                      "argument1": 0.6,
+                      "argument2": {
+                        "type": "minecraft:noise",
+                        "noise": "terrains:fjord_hills",
+                        "xz_scale": 1.15,
+                        "y_scale": 0.0
+                      }
+                    },
+                    "argument2": {
+                      "type": "minecraft:spline",
+                      "spline": {
+                        "coordinate": {
+                          "type": "minecraft:abs",
+                          "argument": {
+                            "type": "minecraft:noise",
+                            "noise": "terrains:hill_folds",
+                            "xz_scale": 1.0,
+                            "y_scale": 0.0
+                          }
+                        },
+                        "points": [
+                          {
+                            "location": 0.0,
+                            "value": -0.12,
+                            "derivative": 0.8571428
+                          },
+                          {
+                            "location": 0.07,
+                            "value": -0.06,
+                            "derivative": 0.666667
+                          },
+                          {
+                            "location": 0.18,
+                            "value": 0.0,
+                            "derivative": 0.342857
+                          },
+                          {
+                            "location": 0.5,
+                            "value": 0.08,
+                            "derivative": 0.0
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                "min": 0.4,
+                "max": 1.35
+              }
+            }
+          }
+        },
+        "when_out_of_range": "terrains:overworld/base_offset"
+      }
+    }
+  }
+}

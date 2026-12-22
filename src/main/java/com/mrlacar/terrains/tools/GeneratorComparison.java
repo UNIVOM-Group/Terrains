@@ -9,12 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Compares two generators block by block on a grid of terrain columns (full height, so caves, aquifers and
- * ore veins count too) and biome by biome at several heights.
- */
 public final class GeneratorComparison {
-    /** Biome sample heights: deep caves, caves, mid underground, sea level, hills, mountains. */
     private static final int[] BIOME_HEIGHTS = {-56, -16, 32, 63, 100, 160};
     private static final int MAX_EXAMPLES = 8;
 

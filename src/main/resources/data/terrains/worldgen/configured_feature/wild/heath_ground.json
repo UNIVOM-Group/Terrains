@@ -1,0 +1,16 @@
+{
+  "type": "terrains:ground_patch",
+  "config": {
+    "biomes": "#terrains:wild_flat",
+    "patch_size": 12,
+    "channel": 56,
+    "ragged": 0.15,
+    "patch": "heath",
+    "patches": [
+      {"state": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:gravel"}}, "threshold": 0.3, "depth": 2},
+      {"state": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:coarse_dirt"}}, "threshold": 0.25},
+      {"state": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:stone"}}, "threshold": 0.5},
+      {"state": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:mossy_cobblestone"}}, "threshold": 0.6}
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "terrains:grass_field",
+  "config": {
+    "biomes": "#terrains:wild_woodland",
+    "coverage": 0.1,
+    "patchiness": 0.7,
+    "patch_size": 28,
+    "channel": 4,
+    "plants": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:fern"}, "weight": 3}, {"data": {"Name": "minecraft:grass"}, "weight": 2}]},
+    "tall_plants": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:large_fern", "Properties": {"half": "lower"}}, "weight": 1}, {"data": {"Name": "minecraft:tall_grass", "Properties": {"half": "lower"}}, "weight": 1}]},
+    "tall_share": 0.25
+  }
+}

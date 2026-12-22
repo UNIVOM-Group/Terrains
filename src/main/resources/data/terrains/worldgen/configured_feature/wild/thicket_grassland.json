@@ -1,0 +1,8 @@
+{
+  "type": "terrains:knoll",
+  "config": {
+    "radius": {"type": "minecraft:uniform", "value": {"min_inclusive": 4, "max_inclusive": 7}},
+    "height": {"type": "minecraft:uniform", "value": {"min_inclusive": 1, "max_inclusive": 3}},
+    "cover": ["terrains:wild/thicket_trees_grassland", "terrains:wild/thicket_bushes_grassland"]
+  }
+}

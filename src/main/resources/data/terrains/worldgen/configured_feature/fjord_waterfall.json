@@ -1,0 +1,27 @@
+{
+  "type": "terrains:cliff_spring",
+  "config": {
+    "state": {
+      "Name": "minecraft:water",
+      "Properties": { "falling": "true" }
+    },
+    "requires_block_below": true,
+    "rock_count": 4,
+    "hole_count": 1,
+    "valid_blocks": [
+      "minecraft:stone",
+      "minecraft:granite",
+      "minecraft:diorite",
+      "minecraft:andesite",
+      "minecraft:tuff",
+      "minecraft:calcite",
+      "minecraft:dirt",
+      "minecraft:coarse_dirt",
+      "minecraft:grass_block",
+      "minecraft:podzol",
+      "minecraft:gravel",
+      "minecraft:moss_block",
+      "minecraft:snow_block"
+    ]
+  }
+}

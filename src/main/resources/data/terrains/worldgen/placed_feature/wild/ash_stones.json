@@ -1,0 +1,10 @@
+{
+  "feature": "terrains:volcano_stone",
+  "placement": [
+    {"type": "minecraft:count", "count": {"type": "minecraft:weighted_list", "distribution": [{"data": 2, "weight": 3}, {"data": 1, "weight": 2}]}},
+    {"type": "minecraft:in_square"},
+    {"type": "terrains:volcano_highland"},
+    {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"},
+    {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:matching_block_tag", "offset": [0, -1, 0], "tag": "terrains:volcanic_rock"}}
+  ]
+}

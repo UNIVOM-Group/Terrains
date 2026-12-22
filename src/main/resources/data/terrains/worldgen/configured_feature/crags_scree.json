@@ -1,0 +1,14 @@
+{
+  "type": "terrains:ground_patch",
+  "config": {
+    "biomes": ["terrains:crags"],
+    "patch_size": 6,
+    "channel": 60,
+    "ragged": 0.2,
+    "patches": [
+      {"state": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:gravel"}}, "threshold": 0.42, "depth": 2},
+      {"state": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:cobblestone"}}, "threshold": 0.42},
+      {"state": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:coarse_dirt"}}, "threshold": 0.5}
+    ]
+  }
+}

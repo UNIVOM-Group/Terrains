@@ -1,0 +1,9 @@
+{
+  "type": "terrains:fallen_log",
+  "config": {
+    "log": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:acacia_wood", "Properties": {"axis": "y"}}},
+    "length": {"type": "minecraft:uniform", "value": {"min_inclusive": 3, "max_inclusive": 8}},
+    "stump_chance": 0.5,
+    "moss_chance": 0.0
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:basalt",
+    "minecraft:smooth_basalt",
+    "minecraft:blackstone",
+    "minecraft:tuff",
+    "minecraft:gravel",
+    "minecraft:coarse_dirt",
+    "minecraft:cobbled_deepslate",
+    "terrains:volcanic_ash",
+    "terrains:pumice"
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "about": [
+    "Underground biomes of the Terrains Default overworld. Edit this file to change which cave biome grows where; no code change is needed.",
+    "The underground is split into cells about cell_size blocks across (Voronoi cells whose borders wander by up to cell_warp blocks).",
+    "Each cell draws one number u between 0 and 1. A layer is special in the cells whose u is below the layer's 'cells' share.",
+    "A 'below_surface' entry takes the columns under one of its 'surface' biomes: there the layer is that biome where u is",
+    "below the entry's own 'cells' share (default: the layer's). Entries are tried in order, so where u is too large for the first",
+    "entry that lists a surface, a later entry that lists it too may still take the column (underground oases come before sandstone",
+    "caves under deserts), and vanilla keeps it when none does. Under other surfaces the 'types' share the special cells by 'weight',",
+    "in the listed order counted from u = 0, so the first types of every layer stack above each other (andesite above tuff above magma).",
+    "Cells with a larger u keep vanilla's caves.",
+    "A below_surface entry with whole_cell decides per cell instead of per column: a cell is that biome when at least 3 of 5 points",
+    "around its centre lie under the listed surfaces (and its u is below the entry's cells), and then the whole cell is, reaching",
+    "'spread' blocks into neighbouring cells that are not claimed themselves. Columns under a surface that an entry without whole_cell",
+    "lists are never taken by whole cells or their spread (in any layer); they follow their own entry, e.g. sandstone under a desert.",
+    "A point under karst votes as the biome the karst replaced on those wooded hills: jungle karst votes for the underground jungle, other karst does not.",
+    "A cavern biome claimed by whole cells gets one cavern site per claimed cell, centred where the claimed area is widest (its",
+    "spacing must be cell_size); the cavern stays inside the columns its cell takes.",
+    "Cave biomes start at min_depth of the depth climate parameter (about 25 blocks under plains) and go down from there;",
+    "lush caves, dripstone caves and the deep dark keep their usual places inside special cells too (in the cells of cavern",
+    "biomes only the deep dark does, and not even that in dry cavern biomes, so the caverns have room), so 'cells' is a bit above the share of the underground that ends up special. Layers: 'upper' from y deep_below_y up, 'deep' from",
+    "bottom_below_y up to deep_below_y, 'bottom' below bottom_below_y. 'below_volcanoes' sets each layer under the volcano biome.",
+    "Cave biomes must be in #minecraft:is_overworld; at most 31 of them. edge_fade: blocks over which a cell's cave shapes",
+    "fade out towards its border.",
+    "'shapes' changes the old carver caves whose system starts inside a special cell, deeper than the cave biomes' min_depth",
+    "(closer to the ground they stay vanilla): room_chance, room_size, room_height, tunnels (more or fewer per system), length,",
+    "width, height, wiggle (how much tunnels turn), pitch (how steeply they climb), floor and roof (where the carved ellipsoids",
+    "are cut, -1 bottom to 1 top), lava_depth (blocks under a system's start where it fills with lava) and fissures (tall narrow",
+    "cracks per system, kept at least 10 blocks under the ground). Keys left out keep vanilla's values. The noise caves of a",
+    "cell are tuned in density_function/overworld/caves (cheese_offset, layer_weight, spaghetti_offset, pillar_boost).",
+    "'caverns' carves big caverns into upper-layer cave biomes: one site per spacing x spacing square, kept when the cavern fits",
+    "inside the biome (it shrinks down to the smallest width before giving up). width and height are block ranges, chance the",
+    "share of sites that get one and sinkholes the share that open upwards as a shaft. A shaft only opens where the land is not",
+    "flat (flatness below sinkhole_flatness_below), the ground is at sinkhole_ground_above or higher and at most",
+    "sinkhole_depth_below blocks of rock lie above the cavern.",
+    "A cavern biome may also set its own spacing (one site per spacing x spacing square of its own grid), floor (a range of y for the",
+    "cavern's base, which may reach down into the deep layer when that layer is the same biome there), shrink_to (the smallest width",
+    "tried before giving up), pillars, ledges and waterfalls (ranges of rock pillars, raised wall terraces and ceiling waterfalls with",
+    "pools and streams below) and dry (carved as plain air with the water and lava around it sealed off, instead of through the aquifer).",
+    "lake ([smallest, largest] share of the cavern's radius) turns a dry cavern into an oasis: a lake in the middle, a sandy shore with",
+    "sugar cane, a green belt with palms, ferns and flowers, then dead bushes, cacti and dunes towards the walls, glow berries under the",
+    "roof, buried fossils and suspicious sand. Such caverns stay inside their own spacing square and away from big surface oases.",
+    "wells: true also gives every big surface oasis one cavern right below it, centred on a natural well that opens in the oasis and",
+    "drops into the lake; vines hang from the well's rim down to the water. into: other cave biomes of the upper layer that the outer",
+    "half of an oasis may reach into (its middle stays in its own biome); those biomes list terrains:oasis_cavern too, so its plants grow",
+    "there as well.",
+    "Below an oasis the ground is filled six blocks deep, so no cave or pool opens in its floor.",
+    "giant_mushrooms and mushroom_trees ([fewest, most]) grow giant mushroom trees (13 to 26 blocks up to the cap) and middle-sized ones (6 to 11 blocks)",
+    "in each cavern of that biome, from vanilla mushroom stems, caps and shroomlights, each on a ring of mycelium with roots spreading over the floor.",
+    "locate: true makes /locate biome for that biome go to the nearest cavern of it, to a spot where a player stands in the open inside it",
+    "(on the lake shore of an oasis, beside a giant mushroom), instead of the nearest sampled point of the biome, which is often solid rock."
+  ],
+  "cell_size": 256,
+  "cell_warp": 48,
+  "edge_fade": 24,
+  "min_depth": 0.2,
+  "deep_below_y": 0,
+  "bottom_below_y": -40,
+  "layers": {
+    "upper": {
+      "cells": 0.62,
+      "types": [
+        { "biome": "terrains:andesite_caves", "weight": 15 },
+        { "biome": "terrains:diorite_caves", "weight": 15 },
+        { "biome": "terrains:granite_caves", "weight": 10 },
+        { "biome": "terrains:mushroom_caves", "weight": 1.1 }
+      ],
+      "below_surface": [
+        { "biome": "terrains:underground_oasis", "surface": ["terrains:oasis"], "cells": 1.0 },
+        { "biome": "terrains:underground_oasis", "surface": ["minecraft:desert", "terrains:desert_spires", "terrains:desert_canyon"], "cells": 0.2 },
+        { "biome": "terrains:sandstone_caves", "surface": ["minecraft:desert", "terrains:desert_spires", "terrains:desert_canyon", "terrains:oasis"], "cells": 0.9 },
+        { "biome": "terrains:underground_jungle", "surface": ["minecraft:jungle", "minecraft:sparse_jungle", "minecraft:bamboo_jungle", "minecraft:mangrove_swamp"], "cells": 0.75, "whole_cell": true, "spread": 48 }
+      ]
+    },
+    "deep": {
+      "cells": 0.62,
+      "types": [
+        { "biome": "terrains:tuff_caves", "weight": 1 }
+      ],
+      "below_surface": [
+        { "biome": "terrains:underground_jungle", "surface": ["minecraft:jungle", "minecraft:sparse_jungle", "minecraft:bamboo_jungle", "minecraft:mangrove_swamp"], "cells": 0.75, "whole_cell": true, "spread": 48 }
+      ]
+    },
+    "bottom": {
+      "cells": 0.35,
+      "types": [
+        { "biome": "terrains:magma_depths", "weight": 1 }
+      ]
+    }
+  },
+  "below_volcanoes": {
+    "upper": "terrains:andesite_caves",
+    "deep": "terrains:tuff_caves",
+    "bottom": "terrains:magma_depths"
+  },
+  "shapes": {
+    "terrains:andesite_caves": { "tunnels": 3.0, "wiggle": 3.0, "room_chance": 0.15 },
+    "terrains:diorite_caves": { "room_chance": 0.8, "room_size": 2.0, "room_height": 1.5, "tunnels": 0.4 },
+    "terrains:granite_caves": { "fissures": 1.8, "tunnels": 0.6, "room_chance": 0.1 },
+    "terrains:sandstone_caves": { "roof": 0.3, "width": 2.0, "tunnels": 1.5, "pitch": 0.3, "room_chance": 0.5, "room_size": 1.8, "room_height": 0.6 },
+    "terrains:underground_oasis": { "roof": 0.3, "width": 2.0, "tunnels": 1.5, "pitch": 0.3, "room_chance": 0.5, "room_size": 1.8, "room_height": 0.6 },
+    "terrains:tuff_caves": { "width": 2.2, "height": 0.6, "pitch": 0.15, "roof": 0.5, "tunnels": 1.5, "room_chance": 0.4, "room_size": 1.8, "room_height": 0.5 },
+    "terrains:magma_depths": { "tunnels": 2.0, "width": 1.3, "height": 0.8, "pitch": 0.3, "room_chance": 0.5, "room_size": 1.6, "room_height": 0.8, "lava_depth": 1 }
+  },
+  "caverns": {
+    "spacing": 192,
+    "sinkhole_flatness_below": 0.1,
+    "sinkhole_ground_above": 72,
+    "sinkhole_depth_below": 96,
+    "biomes": {
+      "terrains:underground_jungle": { "width": [150, 230], "height": [45, 75], "spacing": 256, "floor": [-30, -15], "shrink_to": 110, "sinkholes": 0.25,
+        "pillars": [3, 7], "ledges": [2, 4], "waterfalls": [2, 6], "dry": true },
+      "terrains:mushroom_caves": { "width": [40, 80], "height": [20, 35], "giant_mushrooms": [2, 4], "mushroom_trees": [3, 6], "locate": true },
+      "terrains:underground_oasis": { "width": [90, 150], "height": [22, 34], "spacing": 288, "floor": [3, 18], "shrink_to": 80, "chance": 0.85,
+        "pillars": [1, 3], "ledges": [0, 2], "dry": true, "lake": [0.2, 0.28], "wells": true, "into": ["terrains:sandstone_caves"], "locate": true }
+    }
+  }
+}

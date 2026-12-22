@@ -53,3 +53,6 @@ E2EAF0|Snowy Slopes
 CCDEEE|Frozen Peaks
 E9E9E9|Jagged Peaks
 A7A49D|Stony Peaks
+#Terrains landforms
+14B8A6|Fjord
+D9381E|Volcano

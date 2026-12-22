@@ -1,0 +1,15 @@
+{
+  "type": "terrains:pond",
+  "config": {
+    "radius": {"type": "minecraft:uniform", "value": {"min_inclusive": 3, "max_inclusive": 6}},
+    "depth": {"type": "minecraft:uniform", "value": {"min_inclusive": 1, "max_inclusive": 3}},
+    "bottom": {"type": "minecraft:weighted_state_provider", "entries": [
+      {"data": {"Name": "minecraft:dirt"}, "weight": 3},
+      {"data": {"Name": "minecraft:clay"}, "weight": 2},
+      {"data": {"Name": "minecraft:gravel"}, "weight": 1},
+      {"data": {"Name": "minecraft:mud"}, "weight": 1}
+    ]},
+    "cane_chance": 0.3,
+    "lily_chance": 0.08
+  }
+}

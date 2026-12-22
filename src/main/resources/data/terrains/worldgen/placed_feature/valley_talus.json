@@ -1,0 +1,10 @@
+{
+  "feature": "terrains:valley_talus",
+  "placement": [
+    {"type": "minecraft:count", "count": 2},
+    {"type": "minecraft:in_square"},
+    {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR_WG"},
+    {"type": "minecraft:biome"},
+    {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:matching_blocks", "offset": [0, -1, 0], "blocks": ["minecraft:gravel", "minecraft:cobblestone", "minecraft:mossy_cobblestone"]}}
+  ]
+}

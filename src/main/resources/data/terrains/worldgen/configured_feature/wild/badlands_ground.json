@@ -1,0 +1,16 @@
+{
+  "type": "terrains:ground_patch",
+  "config": {
+    "biomes": "#terrains:wild_badlands",
+    "patch_size": 30,
+    "channel": 80,
+    "ragged": 0.25,
+    "replace": ["minecraft:red_sand", "minecraft:red_sandstone"],
+    "patches": [
+      {"state": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:orange_terracotta"}}, "threshold": 0.34},
+      {"state": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:terracotta"}, "weight": 5}, {"data": {"Name": "minecraft:brown_terracotta"}, "weight": 1}, {"data": {"Name": "minecraft:red_sandstone"}, "weight": 1}]}, "threshold": 0.36},
+      {"state": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:coarse_dirt"}, "weight": 6}, {"data": {"Name": "minecraft:gravel"}, "weight": 1}, {"data": {"Name": "minecraft:red_sand"}, "weight": 3}]}, "threshold": 0.32},
+      {"state": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:white_terracotta"}, "weight": 3}, {"data": {"Name": "minecraft:light_gray_terracotta"}, "weight": 1}, {"data": {"Name": "minecraft:terracotta"}, "weight": 1}]}, "threshold": 0.5}
+    ]
+  }
+}

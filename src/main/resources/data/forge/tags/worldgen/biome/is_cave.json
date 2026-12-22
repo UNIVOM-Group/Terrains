@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "terrains:andesite_caves",
+    "terrains:diorite_caves",
+    "terrains:granite_caves",
+    "terrains:sandstone_caves",
+    "terrains:tuff_caves",
+    "terrains:magma_depths",
+    "terrains:mushroom_caves",
+    "terrains:underground_jungle",
+    "terrains:underground_oasis"
+  ]
+}

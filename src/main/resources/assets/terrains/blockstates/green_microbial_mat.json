@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "terrains:block/green_microbial_mat"
+      },
+      {
+        "model": "terrains:block/green_microbial_mat",
+        "y": 90
+      },
+      {
+        "model": "terrains:block/green_microbial_mat",
+        "y": 180
+      },
+      {
+        "model": "terrains:block/green_microbial_mat",
+        "y": 270
+      }
+    ]
+  }
+}

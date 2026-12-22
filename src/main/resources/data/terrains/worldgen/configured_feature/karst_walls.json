@@ -1,0 +1,20 @@
+{
+  "type": "terrains:cliff_garden",
+  "config": {
+    "biomes": "#terrains:is_karst",
+    "tries": 520,
+    "drop": 5,
+    "vines": 0.65,
+    "vine_length": { "type": "minecraft:uniform", "value": { "min_inclusive": 4, "max_inclusive": 22 } },
+    "bushes": 0.15,
+    "log": { "Name": "minecraft:jungle_log", "Properties": { "axis": "y" } },
+    "leaves": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        { "data": { "Name": "minecraft:jungle_leaves", "Properties": { "distance": "1", "persistent": "false", "waterlogged": "false" } }, "weight": 3 },
+        { "data": { "Name": "minecraft:oak_leaves", "Properties": { "distance": "1", "persistent": "false", "waterlogged": "false" } }, "weight": 2 }
+      ]
+    },
+    "moss": 0.4
+  }
+}

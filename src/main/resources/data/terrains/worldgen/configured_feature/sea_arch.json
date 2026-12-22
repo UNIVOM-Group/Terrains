@@ -1,0 +1,10 @@
+{
+  "type": "terrains:sea_arch",
+  "config": {
+    "strata": "terrains:sea_cliffs_strata",
+    "size": {"type": "minecraft:uniform", "value": {"min_inclusive": 5, "max_inclusive": 8}},
+    "thickness": {"type": "minecraft:uniform", "value": {"min_inclusive": 2, "max_inclusive": 3}},
+    "min_depth": 2,
+    "max_depth": 10
+  }
+}

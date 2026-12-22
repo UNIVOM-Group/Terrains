@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "terrains:block/alien_turf"
+      },
+      {
+        "model": "terrains:block/alien_turf",
+        "y": 90
+      },
+      {
+        "model": "terrains:block/alien_turf",
+        "y": 180
+      },
+      {
+        "model": "terrains:block/alien_turf",
+        "y": 270
+      }
+    ]
+  }
+}

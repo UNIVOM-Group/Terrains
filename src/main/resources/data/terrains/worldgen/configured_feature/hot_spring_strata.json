@@ -1,0 +1,27 @@
+{
+  "type": "terrains:strata",
+  "config": {
+    "biomes": "#terrains:is_hot_spring_mesa",
+    "target": {
+      "predicate_type": "minecraft:block_match",
+      "block": "minecraft:stone"
+    },
+    "rocks": [
+      { "data": { "Name": "minecraft:stone" }, "weight": 28 },
+      { "data": { "Name": "minecraft:andesite" }, "weight": 24 },
+      { "data": { "Name": "minecraft:tuff" }, "weight": 20 },
+      { "data": { "Name": "minecraft:granite" }, "weight": 14 },
+      { "data": { "Name": "minecraft:diorite" }, "weight": 8 },
+      { "data": { "Name": "minecraft:calcite" }, "weight": 6 }
+    ],
+    "thickness": {
+      "type": "minecraft:uniform",
+      "value": { "min_inclusive": 2, "max_inclusive": 5 }
+    },
+    "reach": 8,
+    "fade": 8,
+    "min_y": 56,
+    "tilt": 4.0,
+    "salt": 5521
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:beach",
+    "minecraft:snowy_beach",
+    "minecraft:river",
+    "minecraft:frozen_river",
+    "terrains:atoll"
+  ]
+}

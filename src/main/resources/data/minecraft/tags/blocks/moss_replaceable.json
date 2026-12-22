@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "terrains:limestone",
+    "terrains:mossy_limestone"
+  ]
+}

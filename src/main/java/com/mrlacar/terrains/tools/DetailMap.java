@@ -7,10 +7,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
 
-/**
- * A block-by-block map of 512 x 512 blocks of noise terrain (caves included, no carvers or features), with a
- * contour line at every 1-block height change: flat ground shows as plain colour, bumps and pits as rings.
- */
 final class DetailMap {
     static final int CHUNKS = 32;
     static final int SIZE = CHUNKS * ChunkSampler.WIDTH;
@@ -35,17 +31,12 @@ final class DetailMap {
         this.millis = millis;
     }
 
-    /** A place to look at: the centre of the map and what is there. */
     record Spot(int x, int z, String biome, double erosion) {
         String describe() {
             return String.format(Locale.ROOT, "centre (%d, %d), %s, erosion %.2f", x, z, biome, erosion);
         }
     }
 
-    /**
-     * The nearest plains to (0, 0), on a 128-block grid: inland, at flat-land erosion, away from rivers, with the
-     * plains biome on the surface.
-     */
     static Spot findPlains(GeneratorProbe probe) {
         int grid = 128;
         for (int ring = 0; ring <= 64; ring++) {
@@ -102,7 +93,6 @@ final class DetailMap {
         return fluidTop[index] == GeneratorProbe.NONE && ground[index] != GeneratorProbe.NONE;
     }
 
-    /** Writes {@code <name>.png}; returns a short description with the chunk height ranges. */
     String write(Path folder, String name, Spot spot) throws IOException {
         Files.createDirectories(folder);
         Png.write(folder.resolve(name + ".png"), SIZE, SIZE, render(), 1);
@@ -187,7 +177,6 @@ final class DetailMap {
         return Math.max(0.65, Math.min(1.25, 1.0 + 0.12 * slope));
     }
 
-    /** True where the ground is higher than its right or lower neighbour: a 1-block contour line. */
     private boolean isStep(int row, int column) {
         int here = ground[row * SIZE + column];
         if (column + 1 < SIZE && dry(row * SIZE + column + 1) && ground[row * SIZE + column + 1] != here) {

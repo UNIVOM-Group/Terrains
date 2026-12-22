@@ -1,0 +1,14 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:cache_2d",
+      "argument": {
+        "type": "minecraft:max",
+        "argument1": "terrains:overworld/fjord_channel",
+        "argument2": "terrains:overworld/fjord_arms"
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "feature": "terrains:wild/tarn",
+  "placement": [
+    {"type": "minecraft:rarity_filter", "chance": 5},
+    {"type": "minecraft:in_square"},
+    {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"},
+    {"type": "terrains:biome_in", "biomes": "#terrains:wild_hills"}
+  ]
+}

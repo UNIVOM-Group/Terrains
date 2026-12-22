@@ -10,9 +10,30 @@ displayName = "Terrains"
 authors = "MrLaCar"
 displayURL = "https://github.com/UNIVOM-Group/Terrains/"
 description = '''
-This is an example description! Tell everyone what your mod is about!
+Reshapes the overworld of the Default world type for building, with tech modpacks such as GregTech CEu Modern in mind.
+
+- About half of the land is flat: gently rolling plains (mostly y 65-71, more than four chunks in five within 2 blocks of level) that still look wild, with grass, flowers, bushes, fallen logs, mossy rocks and a few ponds. Here and there a patch 150-400 blocks across breaks them up: a wet hollow with shallow pools, a rocky heath or a thicket on low knolls. Hills, plateaus, tall mountains and deep caves remain.
+- Rivers with low banks, bluffs and islets, lakes, sandy and rocky coasts. Oceans are deeper (about 50 blocks below sea level in the open sea, 60 in the deep ocean).
+- Climate zones are about 2.5 times larger, so biomes are bigger, and neighbours make sense: deserts lie far from snow and jungles do not border deserts.
+- Karst Peaks on more than a quarter of the wooded hills: rock towers 40-90 blocks tall hung with vines and moss, level valleys between them, and sinkholes 60-80 blocks wide with a forest on the floor, some of them open into an Underground Jungle.
+- Ancient forests on about a sixth of the damp temperate and cold forests: the Ancient Forest with giant oaks and dark oaks, the Ancient Taiga with giant spruces, about two giants to a chunk, 24-38 blocks tall with thick trunks, above mossy boulders, fallen giant logs and small mud bogs.
+- Crags on temperate, warm and jungle mountains in place of bare stony peaks: rock faces banded with andesite, tuff and diorite (granite where it is warm), scree, rock spires and grassy ledges with trees. Sea Cliffs on temperate and warm rocky shores: banded cliffs above a gravel beach, sea stacks up to 30 blocks tall and now and then a rock arch.
+- Granite Valleys in cool mountains (about 1.5 % of the land): a flat meadow floor with a winding river, dry enough to build on, between granite walls 50-100 blocks high with rounded domes, spruce woods, fallen rock and waterfalls.
+- Lake Shields on cool flat land: low bare granite rounded by ice, many small lakes and scattered pines; more than half of it is level dry ground.
+- Painted Hills and Hoodoos in hot dry land: soft clay hills banded in yellow, red, white and grey, and fields of thin striped stone pillars up to 34 blocks tall with sandy lanes between them.
+- Glaciers in snowy mountain valleys: broad tongues of ice with crevasses and blue ice caves that end in a lake or break off into a fjord.
+- Fjords on cold and temperate hilly coasts: narrow sea channels with side arms between high banded rock walls, with waterfalls, spruce, birch and moss.
+- Volcanoes: cones 70-115 blocks high on slowly rising ground, with an irregular crater, a lava lake, old flows, lava pools, hot springs and a winding conduit down to a magma chamber. Some have a breach in the rim where lava pours down a channel. Around them stand flat-topped mesas with hot springs: a great rainbow-coloured pool up to 35 blocks across, deep clear wells, mud pots, white sinter cones, geysers that erupt now and then, sulfur fields, and warm brooks that fall over the rim into plunge pools.
+- Islands far out at sea: atolls with a lagoon and coral, small jungle islands, and rocky islands with spruce in cold water.
+- Alien Craters (rare, about one per 15 km2 of land), about 165-195 blocks across with the Impact Zone around them. What fell here was not of this world, and its radiation has grown a dense, eerie jungle: giant fungus trees, alien turf and foliage, glow pods and hanging tendrils, violet and teal crystals, glowing pools and smoking vents. A huge meteorite lies driven into the floor at a slant, its split top showing a glowing crystal geode. Around it the ground is heaved up into tilted plates and broken by glowing, smoking cracks, broken-off pieces lie half-buried, root veins run out to the giant fungi, and torn-up clods of ground drift above the scars they came from. There is no gravity inside the crater and half gravity in the Impact Zone (purple grass, fallen trees pointing away from the crater, glowing fragments, no villages), through the gravity system of Ad Astra, which this mod needs.
+- Desert landforms: Desert Spires (sandstone pinnacles on hot, dry hills), Desert Canyons (about one per large desert: a mesa 40-60 blocks high cut by branching canyons with flat floors and banded walls) and Oases (pools, rocks, palms and dense green, about 90 blocks across, a few large ones near 280).
+- A varied underground: about half of it belongs to cave biomes of its own, each with its rocks, cave shapes and features: Andesite, Diorite and Granite Caves, Tuff Caves below them, Magma Depths at the bottom, Mushroom Caves (great caverns grown with giant mushroom trees nearly up to the roof, lit by shroomlights under their caps, and smaller mushroom trees in the narrower caves), Sandstone Caves under deserts, the Underground Jungle (one giant cavern per jungle region, with bees, parrots, pandas and frogs) and the Underground Oasis (a hall with a lake, reached by a natural well in every large oasis, others hidden under the sand; /locate biome for it or for the Mushroom Caves leads into such a hall or a mushroom cavern, onto open floor). The other half keeps vanilla's caves, lush caves, dripstone caves and the deep dark.
+- Details on all wild ground: rock outcrops, small cliffs, scree, boulders, tarns and little waterfalls in hills and mountains; arches, mushroom rocks, dry washes and buttes in deserts and badlands; basalt columns, fumaroles and bombs on volcanoes; ice towers, moraines and blue meltwater pools on glaciers; mossy boulders, dead trees, mud flats, driftwood and reefs in jungles, swamps and along the coasts. Flat land stays flat.
+- Ravines: many are taller and a few reach deep into the deepslate. Flat land has far fewer holes, no surface lava lakes and few puddles.
+- GregTech: oil and rubber trees are about as common as in vanilla, and a data table with biome tags (#terrains:gt_veins/...) suggests ore vein weight bonuses for each underground environment, for a pack's own vein definitions.
+
+Other world types (Superflat, Large Biomes, Amplified, Single Biome) stay vanilla.
 '''
-#logoFile = ""
 
 [[dependencies.terrains]]
 modId = "forge"
@@ -25,5 +46,11 @@ side = "BOTH"
 modId = "minecraft"
 mandatory = true
 versionRange = "[1.20.1,)"
+ordering = "NONE"
+side = "BOTH"
+[[dependencies.terrains]]
+modId = "ad_astra"
+mandatory = true
+versionRange = "[1.15,)"
 ordering = "NONE"
 side = "BOTH"

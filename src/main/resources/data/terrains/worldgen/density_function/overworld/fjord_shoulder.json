@@ -1,0 +1,165 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:cache_2d",
+      "argument": {
+        "type": "minecraft:range_choice",
+        "input": "terrains:overworld/fjord_distance",
+        "min_inclusive": 0.0,
+        "max_exclusive": 230400.0,
+        "when_in_range": {
+          "type": "minecraft:mul",
+          "argument1": {
+            "type": "minecraft:clamp",
+            "input": {
+              "type": "minecraft:spline",
+              "spline": {
+                "coordinate": {
+                  "type": "minecraft:mul",
+                  "argument1": "terrains:overworld/fjord_distance",
+                  "argument2": {
+                    "type": "minecraft:square",
+                    "argument": {
+                      "type": "minecraft:clamp",
+                      "input": {
+                        "type": "minecraft:add",
+                        "argument1": 1.0,
+                        "argument2": {
+                          "type": "minecraft:mul",
+                          "argument1": -0.5,
+                          "argument2": {
+                            "type": "minecraft:noise",
+                            "noise": "terrains:fjord_hills",
+                            "xz_scale": 1.15,
+                            "y_scale": 0.0
+                          }
+                        }
+                      },
+                      "min": 0.65,
+                      "max": 1.5
+                    }
+                  }
+                },
+                "points": [
+                  {
+                    "location": 0.0,
+                    "value": 1,
+                    "derivative": 0.0
+                  },
+                  {
+                    "location": 5184.0,
+                    "value": 1.0,
+                    "derivative": -0.0
+                  },
+                  {
+                    "location": 8598.347,
+                    "value": 0.97670925,
+                    "derivative": -1.1727179E-5
+                  },
+                  {
+                    "location": 12871.934,
+                    "value": 0.91284746,
+                    "derivative": -1.7252485E-5
+                  },
+                  {
+                    "location": 18004.76,
+                    "value": 0.8174305,
+                    "derivative": -1.9449955E-5
+                  },
+                  {
+                    "location": 23996.826,
+                    "value": 0.6994741,
+                    "derivative": -1.9655412E-5
+                  },
+                  {
+                    "location": 30848.133,
+                    "value": 0.567994,
+                    "derivative": -1.8574103E-5
+                  },
+                  {
+                    "location": 38558.676,
+                    "value": 0.432006,
+                    "derivative": -1.6613503E-5
+                  },
+                  {
+                    "location": 47128.46,
+                    "value": 0.30052593,
+                    "derivative": -1.4025471E-5
+                  },
+                  {
+                    "location": 56557.49,
+                    "value": 0.1825695,
+                    "derivative": -1.0974058E-5
+                  },
+                  {
+                    "location": 66845.75,
+                    "value": 0.08715252,
+                    "derivative": -7.5707103E-6
+                  },
+                  {
+                    "location": 77993.26,
+                    "value": 0.023290759,
+                    "derivative": -3.8937897E-6
+                  },
+                  {
+                    "location": 90000.0,
+                    "value": 0.0,
+                    "derivative": 0.0
+                  }
+                ]
+              }
+            },
+            "min": 0.0,
+            "max": 1.0
+          },
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": "terrains:overworld/fjord_where",
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": {
+                "type": "minecraft:spline",
+                "spline": {
+                  "coordinate": "terrains:overworld/continents",
+                  "points": [
+                    {
+                      "location": -0.18,
+                      "value": 0.0,
+                      "derivative": 0.0
+                    },
+                    {
+                      "location": -0.08,
+                      "value": 1.0,
+                      "derivative": 0.0
+                    }
+                  ]
+                }
+              },
+              "argument2": {
+                "type": "minecraft:spline",
+                "spline": {
+                  "coordinate": "terrains:overworld/ridges_folded",
+                  "points": [
+                    {
+                      "location": -0.85,
+                      "value": 0.0,
+                      "derivative": 0.0
+                    },
+                    {
+                      "location": 0.2,
+                      "value": 1.0,
+                      "derivative": 0.0
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "when_out_of_range": 0.0
+      }
+    }
+  }
+}

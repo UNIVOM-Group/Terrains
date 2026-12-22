@@ -1,0 +1,4 @@
+{
+  "type": "terrains:rock_form",
+  "config": {"form": "boulder", "radius": {"type": "minecraft:uniform", "value": {"min_inclusive": 2, "max_inclusive": 4}}, "height": {"type": "minecraft:uniform", "value": {"min_inclusive": 3, "max_inclusive": 7}}, "bands": {"rocks": [{"Name": "minecraft:granite"}, {"Name": "minecraft:diorite"}, {"Name": "minecraft:andesite"}, {"Name": "minecraft:stone"}, {"Name": "minecraft:andesite"}], "single": true}}
+}

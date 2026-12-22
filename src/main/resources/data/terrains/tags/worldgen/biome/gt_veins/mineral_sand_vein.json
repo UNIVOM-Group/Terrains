@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "terrains:sandstone_caves",
+    "minecraft:desert",
+    "terrains:desert_spires",
+    "terrains:desert_canyon",
+    "terrains:underground_oasis"
+  ]
+}

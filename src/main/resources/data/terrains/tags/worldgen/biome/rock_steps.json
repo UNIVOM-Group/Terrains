@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "#terrains:wild_hills",
+    "#terrains:wild_highland",
+    "#terrains:wild_alpine",
+    "#terrains:wild_peaks"
+  ]
+}

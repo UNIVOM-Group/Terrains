@@ -1,0 +1,20 @@
+{
+  "type": "terrains:strata",
+  "config": {
+    "biomes": "#terrains:is_karst",
+    "target": { "predicate_type": "minecraft:block_match", "block": "minecraft:stone" },
+    "rocks": [
+      { "data": { "Name": "terrains:limestone" }, "weight": 78 },
+      { "data": { "Name": "terrains:mossy_limestone" }, "weight": 10 },
+      { "data": { "Name": "minecraft:stone" }, "weight": 12 }
+    ],
+    "thickness": { "type": "minecraft:uniform", "value": { "min_inclusive": 2, "max_inclusive": 5 } },
+    "reach": 2,
+    "fade": 2,
+    "min_y": 4,
+    "tilt": 7.0,
+    "salt": 55207,
+    "skin": 3,
+    "repeat": true
+  }
+}

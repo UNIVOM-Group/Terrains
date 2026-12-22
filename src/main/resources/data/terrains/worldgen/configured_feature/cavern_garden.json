@@ -1,0 +1,16 @@
+{
+  "type": "terrains:cavern_garden",
+  "config": {
+    "trees": [
+      {"feature": "terrains:cavern_jungle_tree", "weight": 30},
+      {"feature": "terrains:cavern_mega_jungle_tree", "weight": 16},
+      {"feature": "terrains:cavern_cherry", "weight": 14},
+      {"feature": "terrains:cavern_azalea_tree", "weight": 14},
+      {"feature": "terrains:cavern_jungle_bush", "weight": 12}
+    ],
+    "wet_trees": [
+      {"feature": "terrains:cavern_mangroves", "weight": 3},
+      {"feature": "terrains:cavern_jungle_tree", "weight": 1}
+    ]
+  }
+}

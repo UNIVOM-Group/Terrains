@@ -1,0 +1,11 @@
+{
+  "feature": "terrains:wild/acacia_bush",
+  "placement": [
+    {"type": "minecraft:count", "count": {"type": "minecraft:uniform", "value": {"min_inclusive": 1, "max_inclusive": 3}}},
+    {"type": "minecraft:in_square"},
+    {"type": "terrains:wild_patch", "kind": "thicket"},
+    {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
+    {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"},
+    {"type": "terrains:biome_in", "biomes": "#terrains:wild_desert"}
+  ]
+}

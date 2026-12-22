@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:random_selector",
+  "config": {
+    "features": [
+      {"chance": 0.6, "feature": {"feature": "terrains:cavern_tall_mangrove", "placement": []}}
+    ],
+    "default": {"feature": "terrains:cavern_mangrove", "placement": []}
+  }
+}

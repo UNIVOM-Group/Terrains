@@ -1,0 +1,13 @@
+{
+  "category": "redstone",
+  "group": "wooden_button",
+  "ingredients": [
+    {
+      "item": "terrains:palm_planks"
+    }
+  ],
+  "result": {
+    "item": "terrains:palm_button"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

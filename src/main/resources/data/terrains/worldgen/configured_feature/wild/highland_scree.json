@@ -1,0 +1,5 @@
+{"type": "terrains:ground_patch", "config": {"biomes": "#terrains:wild_highland", "patch_size": 11, "channel": 106, "ragged": 0.35, "slope": 0.4, "patches": [
+  {"state": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:gravel"}, "weight": 3}, {"data": {"Name": "minecraft:granite"}, "weight": 3}, {"data": {"Name": "minecraft:coarse_dirt"}, "weight": 1}]}, "threshold": 0.18},
+  {"state": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:granite"}, "weight": 4}, {"data": {"Name": "minecraft:stone"}, "weight": 2}, {"data": {"Name": "minecraft:andesite"}, "weight": 1}]}, "threshold": 0.24},
+  {"state": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:coarse_dirt"}}, "threshold": 0.22}
+]}}

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#terrains:loose_ground",
+    "#terrains:natural_rock",
+    "terrains:glacial_ice"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "minecraft:cache_once",
+    "argument": {
+      "type": "minecraft:add",
+      "argument1": "terrains:overworld/caves/pillars",
+      "argument2": "terrains:overworld/caves/pillar_boost"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "terrains:wall_vines",
+  "config": {
+    "search": 10,
+    "width": { "type": "minecraft:uniform", "value": { "min_inclusive": 1, "max_inclusive": 3 } },
+    "length": { "type": "minecraft:uniform", "value": { "min_inclusive": 4, "max_inclusive": 18 } }
+  }
+}

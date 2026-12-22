@@ -1,0 +1,1 @@
+{"feature": "terrains:sea_arch", "placement": [{"type": "minecraft:rarity_filter", "chance": 8}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR_WG"}]}

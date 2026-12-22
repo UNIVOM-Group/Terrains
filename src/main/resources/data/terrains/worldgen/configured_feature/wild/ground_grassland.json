@@ -1,0 +1,10 @@
+{
+  "type": "terrains:ground_patch",
+  "config": {
+    "biomes": "#terrains:wild_grassland",
+    "patch_size": 24,
+    "channel": 10,
+    "ragged": 0.12,
+    "patches": [{"state": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:coarse_dirt"}}, "threshold": 0.55}, {"state": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:podzol"}}, "threshold": 0.62}, {"state": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:rooted_dirt"}}, "threshold": 0.62}, {"state": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:gravel"}}, "threshold": 0.68, "depth": 2}]
+  }
+}

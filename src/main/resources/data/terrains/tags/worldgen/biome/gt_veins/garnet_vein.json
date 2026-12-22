@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "terrains:fjord",
+    "minecraft:stony_peaks",
+    "minecraft:jagged_peaks",
+    "minecraft:frozen_peaks",
+    "terrains:crags",
+    "terrains:sea_cliffs",
+    "terrains:granite_valley"
+  ]
+}

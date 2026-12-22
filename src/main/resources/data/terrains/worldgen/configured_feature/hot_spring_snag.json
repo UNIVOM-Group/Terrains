@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:random_selector",
+  "config": {
+    "features": [
+      {
+        "chance": 0.45,
+        "feature": {
+          "feature": {
+            "type": "terrains:dead_tree",
+            "config": {
+              "log": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:acacia_wood", "Properties": {"axis": "y"}}},
+              "height": {"type": "minecraft:uniform", "value": {"min_inclusive": 5, "max_inclusive": 9}},
+              "branches": 0.4,
+              "lean": 0.4,
+              "gnarled": 1.0,
+              "roots": true
+            }
+          },
+          "placement": []
+        }
+      }
+    ],
+    "default": {"feature": "terrains:hot_spring_stand", "placement": []}
+  }
+}

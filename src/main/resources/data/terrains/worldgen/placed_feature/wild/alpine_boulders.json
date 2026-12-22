@@ -1,0 +1,9 @@
+{
+  "feature": "terrains:wild/alpine_boulder",
+  "placement": [
+    {"type": "minecraft:rarity_filter", "chance": 2},
+    {"type": "minecraft:in_square"},
+    {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR_WG"},
+    {"type": "terrains:biome_in", "biomes": ["minecraft:grove", "minecraft:snowy_slopes"]}
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "terrains:block/pumice"
+      },
+      {
+        "model": "terrains:block/pumice",
+        "y": 90
+      },
+      {
+        "model": "terrains:block/pumice",
+        "y": 180
+      },
+      {
+        "model": "terrains:block/pumice",
+        "y": 270
+      }
+    ]
+  }
+}

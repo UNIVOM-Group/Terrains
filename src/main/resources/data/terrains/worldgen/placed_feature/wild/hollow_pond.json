@@ -1,0 +1,10 @@
+{
+  "feature": "terrains:wild/hollow_pond",
+  "placement": [
+    {"type": "minecraft:count", "count": 5},
+    {"type": "minecraft:in_square"},
+    {"type": "terrains:wild_patch", "kind": "hollow"},
+    {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"},
+    {"type": "terrains:biome_in", "biomes": "#terrains:wild_flat"}
+  ]
+}

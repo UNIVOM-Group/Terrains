@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "terrains:block/glacial_till"
+      },
+      {
+        "model": "terrains:block/glacial_till",
+        "y": 90
+      },
+      {
+        "model": "terrains:block/glacial_till",
+        "y": 180
+      },
+      {
+        "model": "terrains:block/glacial_till",
+        "y": 270
+      }
+    ]
+  }
+}

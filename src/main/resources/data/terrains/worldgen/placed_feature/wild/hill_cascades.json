@@ -1,0 +1,7 @@
+{
+  "feature": "terrains:wild/hill_cascade",
+  "placement": [
+    {"type": "minecraft:rarity_filter", "chance": 8},
+    {"type": "terrains:biome_in", "biomes": "#terrains:rock_cascades"}
+  ]
+}

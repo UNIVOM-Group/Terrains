@@ -1,0 +1,4 @@
+{
+  "type": "terrains:fumarole",
+  "config": {"radius": {"type": "minecraft:uniform", "value": {"min_inclusive": 3, "max_inclusive": 7}}, "vents": {"type": "minecraft:uniform", "value": {"min_inclusive": 1, "max_inclusive": 4}}, "ground": "#terrains:volcanic_ground"}
+}

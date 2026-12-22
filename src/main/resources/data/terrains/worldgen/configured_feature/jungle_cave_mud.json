@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:vegetation_patch",
+  "config": {
+    "surface": "floor",
+    "replaceable": "#minecraft:moss_replaceable",
+    "ground_state": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        { "data": { "Name": "minecraft:mud" }, "weight": 8 },
+        { "data": { "Name": "minecraft:muddy_mangrove_roots", "Properties": { "axis": "y" } }, "weight": 1 }
+      ]
+    },
+    "depth": { "type": "minecraft:uniform", "value": { "min_inclusive": 1, "max_inclusive": 2 } },
+    "extra_bottom_block_chance": 0.0,
+    "vertical_range": 6,
+    "vegetation_chance": 0.25,
+    "xz_radius": { "type": "minecraft:uniform", "value": { "min_inclusive": 4, "max_inclusive": 8 } },
+    "extra_edge_column_chance": 0.4,
+    "vegetation_feature": {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "config": {
+          "to_place": {
+            "type": "minecraft:weighted_state_provider",
+            "entries": [
+              { "data": { "Name": "minecraft:grass" }, "weight": 6 },
+              { "data": { "Name": "minecraft:fern" }, "weight": 3 },
+              { "data": { "Name": "minecraft:large_fern", "Properties": { "half": "lower" } }, "weight": 1 }
+            ]
+          }
+        }
+      },
+      "placement": []
+    }
+  }
+}

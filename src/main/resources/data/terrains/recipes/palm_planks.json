@@ -1,0 +1,14 @@
+{
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "terrains:palm_logs"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "item": "terrains:palm_planks"
+  },
+  "type": "minecraft:crafting_shapeless"
+}

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "terrains:alien_stem",
+    "terrains:alien_tendril",
+    "terrains:charred_log"
+  ]
+}

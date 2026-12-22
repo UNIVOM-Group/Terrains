@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:simple_random_selector",
+  "config": {"features": [
+    {"feature": {"type": "terrains:rock_blob", "config": {"state": {"Name": "minecraft:blackstone"}}}, "placement": []},
+    {"feature": {"type": "terrains:rock_blob", "config": {"state": {"Name": "minecraft:blackstone"}}}, "placement": []},
+    {"feature": {"type": "terrains:rock_blob", "config": {"state": {"Name": "minecraft:tuff"}}}, "placement": []},
+    {"feature": {"type": "terrains:rock_blob", "config": {"state": {"Name": "terrains:pumice"}}}, "placement": []}
+  ]}
+}

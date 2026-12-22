@@ -1,0 +1,4 @@
+{"type": "minecraft:random_selector", "config": {"features": [
+  {"chance": 0.45, "feature": {"feature": "terrains:wild/dry_tree", "placement": []}},
+  {"chance": 0.15, "feature": {"feature": "terrains:wild/dry_tree_bare", "placement": []}}
+], "default": {"feature": "terrains:wild/acacia_bush", "placement": []}}}

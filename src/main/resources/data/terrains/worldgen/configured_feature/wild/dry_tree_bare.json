@@ -1,0 +1,4 @@
+{
+  "type": "terrains:dead_tree",
+  "config": {"log": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:stripped_oak_log", "Properties": {"axis": "y"}}}, "height": {"type": "minecraft:uniform", "value": {"min_inclusive": 2, "max_inclusive": 6}}, "branches": 0.5, "lean": 0.6, "gnarled": 0.75, "roots": true}
+}

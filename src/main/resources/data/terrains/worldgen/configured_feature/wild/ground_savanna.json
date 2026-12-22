@@ -1,0 +1,10 @@
+{
+  "type": "terrains:ground_patch",
+  "config": {
+    "biomes": "#terrains:wild_savanna",
+    "patch_size": 28,
+    "channel": 20,
+    "ragged": 0.12,
+    "patches": [{"state": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:coarse_dirt"}}, "threshold": 0.4, "depth": 2}, {"state": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:gravel"}}, "threshold": 0.7}]
+  }
+}

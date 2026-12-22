@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "terrains:glacier",
+    "terrains:crags",
+    "terrains:granite_valley"
+  ]
+}

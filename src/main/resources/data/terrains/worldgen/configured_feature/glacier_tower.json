@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:random_selector",
+  "config": {
+    "features": [
+      {"chance": 0.45, "feature": {"feature": {"type": "terrains:rock_form", "config": {"form": "fin", "radius": {"type": "minecraft:uniform", "value": {"min_inclusive": 4, "max_inclusive": 9}}, "height": {"type": "minecraft:uniform", "value": {"min_inclusive": 3, "max_inclusive": 8}}, "bands": {"rocks": [{"Name": "terrains:glacial_ice"}, {"Name": "terrains:glacial_ice"}, {"Name": "terrains:glacial_ice"}, {"Name": "minecraft:blue_ice"}, {"Name": "minecraft:snow_block"}], "thickness": 2}, "cover": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:snow_block"}}, "cover_share": 0.5}}, "placement": []}},
+      {"chance": 0.25, "feature": {"feature": {"type": "terrains:rock_form", "config": {"form": "boulder", "radius": {"type": "minecraft:uniform", "value": {"min_inclusive": 2, "max_inclusive": 4}}, "height": {"type": "minecraft:uniform", "value": {"min_inclusive": 3, "max_inclusive": 7}}, "bands": {"rocks": [{"Name": "terrains:glacial_ice"}, {"Name": "terrains:glacial_ice"}, {"Name": "minecraft:blue_ice"}], "thickness": 2}, "cover": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:snow_block"}}, "cover_share": 0.5}}, "placement": []}}
+    ],
+    "default": {"feature": {"type": "terrains:rock_form", "config": {"form": "pillar", "radius": {"type": "minecraft:uniform", "value": {"min_inclusive": 1, "max_inclusive": 3}}, "height": {"type": "minecraft:uniform", "value": {"min_inclusive": 4, "max_inclusive": 12}}, "bands": {"rocks": [{"Name": "terrains:glacial_ice"}, {"Name": "terrains:glacial_ice"}, {"Name": "terrains:glacial_ice"}, {"Name": "minecraft:blue_ice"}], "thickness": 2}, "cover": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:snow_block"}}, "cover_share": 0.6}}, "placement": []}
+  }
+}

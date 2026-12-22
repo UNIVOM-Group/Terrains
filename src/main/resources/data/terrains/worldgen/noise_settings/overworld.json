@@ -92,7 +92,7 @@
                                     "type": "minecraft:add",
                                     "argument1": {
                                       "type": "minecraft:mul",
-                                      "argument1": 4.0,
+                                      "argument1": "terrains:overworld/caves/layer_weight",
                                       "argument2": {
                                         "type": "minecraft:square",
                                         "argument": {
@@ -109,7 +109,11 @@
                                         "type": "minecraft:clamp",
                                         "input": {
                                           "type": "minecraft:add",
-                                          "argument1": 0.27,
+                                          "argument1": {
+                                            "type": "minecraft:add",
+                                            "argument1": 0.27,
+                                            "argument2": "terrains:overworld/caves/cheese_offset"
+                                          },
                                           "argument2": {
                                             "type": "minecraft:noise",
                                             "noise": "minecraft:cave_cheese",
@@ -140,17 +144,21 @@
                                 },
                                 "argument2": {
                                   "type": "minecraft:add",
-                                  "argument1": "terrains:overworld/caves/spaghetti_2d",
-                                  "argument2": "terrains:overworld/caves/spaghetti_roughness_function"
+                                  "argument1": {
+                                    "type": "minecraft:add",
+                                    "argument1": "terrains:overworld/caves/spaghetti_2d",
+                                    "argument2": "terrains:overworld/caves/spaghetti_roughness_function"
+                                  },
+                                  "argument2": "terrains:overworld/caves/spaghetti_offset"
                                 }
                               },
                               "argument2": {
                                 "type": "minecraft:range_choice",
-                                "input": "terrains:overworld/caves/pillars",
+                                "input": "terrains:overworld/caves/pillars_zoned",
                                 "max_exclusive": 0.03,
                                 "min_inclusive": -1000000.0,
                                 "when_in_range": -1000000.0,
-                                "when_out_of_range": "terrains:overworld/caves/pillars"
+                                "when_out_of_range": "terrains:overworld/caves/pillars_zoned"
                               }
                             }
                           }
@@ -244,7 +252,7 @@
       "xz_scale": 1.0,
       "y_scale": 1.0
     },
-    "ridges": "terrains:overworld/ridges",
+    "ridges": "terrains:overworld/caves/marker",
     "temperature": "terrains:overworld/temperature",
     "vegetation": "terrains:overworld/vegetation",
     "vein_gap": {
@@ -398,6 +406,931 @@
           "type": "minecraft:sequence",
           "sequence": [
             {
+              "if_true": {
+                "biome_is": [
+                  "terrains:crags"
+                ],
+                "type": "minecraft:biome"
+              },
+              "then_run": {
+                "sequence": [
+                  {
+                    "if_true": {
+                      "add_surface_depth": false,
+                      "offset": 0,
+                      "secondary_depth_range": 0,
+                      "surface_type": "floor",
+                      "type": "minecraft:stone_depth"
+                    },
+                    "then_run": {
+                      "sequence": [
+                        {
+                          "if_true": {
+                            "type": "minecraft:steep"
+                          },
+                          "then_run": {
+                            "result_state": {
+                              "Name": "minecraft:stone"
+                            },
+                            "type": "minecraft:block"
+                          },
+                          "type": "minecraft:condition"
+                        },
+                        {
+                          "if_true": {
+                            "add_stone_depth": false,
+                            "offset": -1,
+                            "surface_depth_multiplier": 0,
+                            "type": "minecraft:water"
+                          },
+                          "then_run": {
+                            "sequence": [
+                              {
+                                "if_true": {
+                                  "max_threshold": 0.02,
+                                  "min_threshold": -0.02,
+                                  "noise": "minecraft:gravel",
+                                  "type": "minecraft:noise_threshold"
+                                },
+                                "then_run": {
+                                  "sequence": [
+                                    {
+                                      "if_true": {
+                                        "add_surface_depth": false,
+                                        "offset": 0,
+                                        "secondary_depth_range": 0,
+                                        "surface_type": "ceiling",
+                                        "type": "minecraft:stone_depth"
+                                      },
+                                      "then_run": {
+                                        "result_state": {
+                                          "Name": "minecraft:stone"
+                                        },
+                                        "type": "minecraft:block"
+                                      },
+                                      "type": "minecraft:condition"
+                                    },
+                                    {
+                                      "result_state": {
+                                        "Name": "minecraft:gravel"
+                                      },
+                                      "type": "minecraft:block"
+                                    }
+                                  ],
+                                  "type": "minecraft:sequence"
+                                },
+                                "type": "minecraft:condition"
+                              },
+                              {
+                                "if_true": {
+                                  "max_threshold": 1.79769313486232e+308,
+                                  "min_threshold": -0.06,
+                                  "noise": "terrains:ground",
+                                  "type": "minecraft:noise_threshold"
+                                },
+                                "then_run": {
+                                  "result_state": {
+                                    "Name": "minecraft:stone"
+                                  },
+                                  "type": "minecraft:block"
+                                },
+                                "type": "minecraft:condition"
+                              },
+                              {
+                                "if_true": {
+                                  "max_threshold": 1.79769313486232e+308,
+                                  "min_threshold": -0.25,
+                                  "noise": "terrains:ground",
+                                  "type": "minecraft:noise_threshold"
+                                },
+                                "then_run": {
+                                  "result_state": {
+                                    "Name": "minecraft:coarse_dirt"
+                                  },
+                                  "type": "minecraft:block"
+                                },
+                                "type": "minecraft:condition"
+                              },
+                              {
+                                "result_state": {
+                                  "Name": "minecraft:grass_block",
+                                  "Properties": {
+                                    "snowy": "false"
+                                  }
+                                },
+                                "type": "minecraft:block"
+                              }
+                            ],
+                            "type": "minecraft:sequence"
+                          },
+                          "type": "minecraft:condition"
+                        },
+                        {
+                          "sequence": [
+                            {
+                              "if_true": {
+                                "add_surface_depth": false,
+                                "offset": 0,
+                                "secondary_depth_range": 0,
+                                "surface_type": "ceiling",
+                                "type": "minecraft:stone_depth"
+                              },
+                              "then_run": {
+                                "result_state": {
+                                  "Name": "minecraft:stone"
+                                },
+                                "type": "minecraft:block"
+                              },
+                              "type": "minecraft:condition"
+                            },
+                            {
+                              "result_state": {
+                                "Name": "minecraft:gravel"
+                              },
+                              "type": "minecraft:block"
+                            }
+                          ],
+                          "type": "minecraft:sequence"
+                        }
+                      ],
+                      "type": "minecraft:sequence"
+                    },
+                    "type": "minecraft:condition"
+                  },
+                  {
+                    "if_true": {
+                      "add_surface_depth": true,
+                      "offset": 0,
+                      "secondary_depth_range": 0,
+                      "surface_type": "floor",
+                      "type": "minecraft:stone_depth"
+                    },
+                    "then_run": {
+                      "sequence": [
+                        {
+                          "if_true": {
+                            "type": "minecraft:steep"
+                          },
+                          "then_run": {
+                            "result_state": {
+                              "Name": "minecraft:stone"
+                            },
+                            "type": "minecraft:block"
+                          },
+                          "type": "minecraft:condition"
+                        },
+                        {
+                          "if_true": {
+                            "max_threshold": 0.02,
+                            "min_threshold": -0.02,
+                            "noise": "minecraft:gravel",
+                            "type": "minecraft:noise_threshold"
+                          },
+                          "then_run": {
+                            "result_state": {
+                              "Name": "minecraft:stone"
+                            },
+                            "type": "minecraft:block"
+                          },
+                          "type": "minecraft:condition"
+                        },
+                        {
+                          "if_true": {
+                            "max_threshold": 1.79769313486232e+308,
+                            "min_threshold": -0.06,
+                            "noise": "terrains:ground",
+                            "type": "minecraft:noise_threshold"
+                          },
+                          "then_run": {
+                            "result_state": {
+                              "Name": "minecraft:stone"
+                            },
+                            "type": "minecraft:block"
+                          },
+                          "type": "minecraft:condition"
+                        },
+                        {
+                          "result_state": {
+                            "Name": "minecraft:dirt"
+                          },
+                          "type": "minecraft:block"
+                        }
+                      ],
+                      "type": "minecraft:sequence"
+                    },
+                    "type": "minecraft:condition"
+                  }
+                ],
+                "type": "minecraft:sequence"
+              },
+              "type": "minecraft:condition"
+            },
+            {
+              "if_true": {
+                "biome_is": [
+                  "terrains:sea_cliffs"
+                ],
+                "type": "minecraft:biome"
+              },
+              "then_run": {
+                "sequence": [
+                  {
+                    "if_true": {
+                      "add_surface_depth": false,
+                      "offset": 0,
+                      "secondary_depth_range": 0,
+                      "surface_type": "floor",
+                      "type": "minecraft:stone_depth"
+                    },
+                    "then_run": {
+                      "sequence": [
+                        {
+                          "if_true": {
+                            "type": "minecraft:steep"
+                          },
+                          "then_run": {
+                            "result_state": {
+                              "Name": "minecraft:stone"
+                            },
+                            "type": "minecraft:block"
+                          },
+                          "type": "minecraft:condition"
+                        },
+                        {
+                          "if_true": {
+                            "invert": {
+                              "add_stone_depth": false,
+                              "anchor": {
+                                "absolute": 65
+                              },
+                              "surface_depth_multiplier": 0,
+                              "type": "minecraft:y_above"
+                            },
+                            "type": "minecraft:not"
+                          },
+                          "then_run": {
+                            "sequence": [
+                              {
+                                "if_true": {
+                                  "add_surface_depth": false,
+                                  "offset": 0,
+                                  "secondary_depth_range": 0,
+                                  "surface_type": "ceiling",
+                                  "type": "minecraft:stone_depth"
+                                },
+                                "then_run": {
+                                  "result_state": {
+                                    "Name": "minecraft:stone"
+                                  },
+                                  "type": "minecraft:block"
+                                },
+                                "type": "minecraft:condition"
+                              },
+                              {
+                                "result_state": {
+                                  "Name": "minecraft:gravel"
+                                },
+                                "type": "minecraft:block"
+                              }
+                            ],
+                            "type": "minecraft:sequence"
+                          },
+                          "type": "minecraft:condition"
+                        },
+                        {
+                          "if_true": {
+                            "add_stone_depth": false,
+                            "offset": -1,
+                            "surface_depth_multiplier": 0,
+                            "type": "minecraft:water"
+                          },
+                          "then_run": {
+                            "sequence": [
+                              {
+                                "if_true": {
+                                  "max_threshold": 0.02,
+                                  "min_threshold": -0.02,
+                                  "noise": "minecraft:gravel",
+                                  "type": "minecraft:noise_threshold"
+                                },
+                                "then_run": {
+                                  "sequence": [
+                                    {
+                                      "if_true": {
+                                        "add_surface_depth": false,
+                                        "offset": 0,
+                                        "secondary_depth_range": 0,
+                                        "surface_type": "ceiling",
+                                        "type": "minecraft:stone_depth"
+                                      },
+                                      "then_run": {
+                                        "result_state": {
+                                          "Name": "minecraft:stone"
+                                        },
+                                        "type": "minecraft:block"
+                                      },
+                                      "type": "minecraft:condition"
+                                    },
+                                    {
+                                      "result_state": {
+                                        "Name": "minecraft:gravel"
+                                      },
+                                      "type": "minecraft:block"
+                                    }
+                                  ],
+                                  "type": "minecraft:sequence"
+                                },
+                                "type": "minecraft:condition"
+                              },
+                              {
+                                "if_true": {
+                                  "max_threshold": 1.79769313486232e+308,
+                                  "min_threshold": 0,
+                                  "noise": "terrains:ground",
+                                  "type": "minecraft:noise_threshold"
+                                },
+                                "then_run": {
+                                  "result_state": {
+                                    "Name": "minecraft:stone"
+                                  },
+                                  "type": "minecraft:block"
+                                },
+                                "type": "minecraft:condition"
+                              },
+                              {
+                                "if_true": {
+                                  "max_threshold": 1.79769313486232e+308,
+                                  "min_threshold": -0.2,
+                                  "noise": "terrains:ground",
+                                  "type": "minecraft:noise_threshold"
+                                },
+                                "then_run": {
+                                  "result_state": {
+                                    "Name": "minecraft:coarse_dirt"
+                                  },
+                                  "type": "minecraft:block"
+                                },
+                                "type": "minecraft:condition"
+                              },
+                              {
+                                "result_state": {
+                                  "Name": "minecraft:grass_block",
+                                  "Properties": {
+                                    "snowy": "false"
+                                  }
+                                },
+                                "type": "minecraft:block"
+                              }
+                            ],
+                            "type": "minecraft:sequence"
+                          },
+                          "type": "minecraft:condition"
+                        },
+                        {
+                          "sequence": [
+                            {
+                              "if_true": {
+                                "add_surface_depth": false,
+                                "offset": 0,
+                                "secondary_depth_range": 0,
+                                "surface_type": "ceiling",
+                                "type": "minecraft:stone_depth"
+                              },
+                              "then_run": {
+                                "result_state": {
+                                  "Name": "minecraft:stone"
+                                },
+                                "type": "minecraft:block"
+                              },
+                              "type": "minecraft:condition"
+                            },
+                            {
+                              "result_state": {
+                                "Name": "minecraft:gravel"
+                              },
+                              "type": "minecraft:block"
+                            }
+                          ],
+                          "type": "minecraft:sequence"
+                        }
+                      ],
+                      "type": "minecraft:sequence"
+                    },
+                    "type": "minecraft:condition"
+                  },
+                  {
+                    "if_true": {
+                      "add_surface_depth": true,
+                      "offset": 0,
+                      "secondary_depth_range": 0,
+                      "surface_type": "floor",
+                      "type": "minecraft:stone_depth"
+                    },
+                    "then_run": {
+                      "sequence": [
+                        {
+                          "if_true": {
+                            "type": "minecraft:steep"
+                          },
+                          "then_run": {
+                            "result_state": {
+                              "Name": "minecraft:stone"
+                            },
+                            "type": "minecraft:block"
+                          },
+                          "type": "minecraft:condition"
+                        },
+                        {
+                          "if_true": {
+                            "invert": {
+                              "add_stone_depth": false,
+                              "anchor": {
+                                "absolute": 65
+                              },
+                              "surface_depth_multiplier": 0,
+                              "type": "minecraft:y_above"
+                            },
+                            "type": "minecraft:not"
+                          },
+                          "then_run": {
+                            "sequence": [
+                              {
+                                "if_true": {
+                                  "add_surface_depth": false,
+                                  "offset": 0,
+                                  "secondary_depth_range": 0,
+                                  "surface_type": "ceiling",
+                                  "type": "minecraft:stone_depth"
+                                },
+                                "then_run": {
+                                  "result_state": {
+                                    "Name": "minecraft:stone"
+                                  },
+                                  "type": "minecraft:block"
+                                },
+                                "type": "minecraft:condition"
+                              },
+                              {
+                                "result_state": {
+                                  "Name": "minecraft:gravel"
+                                },
+                                "type": "minecraft:block"
+                              }
+                            ],
+                            "type": "minecraft:sequence"
+                          },
+                          "type": "minecraft:condition"
+                        },
+                        {
+                          "if_true": {
+                            "max_threshold": 0.02,
+                            "min_threshold": -0.02,
+                            "noise": "minecraft:gravel",
+                            "type": "minecraft:noise_threshold"
+                          },
+                          "then_run": {
+                            "result_state": {
+                              "Name": "minecraft:stone"
+                            },
+                            "type": "minecraft:block"
+                          },
+                          "type": "minecraft:condition"
+                        },
+                        {
+                          "if_true": {
+                            "max_threshold": 1.79769313486232e+308,
+                            "min_threshold": 0,
+                            "noise": "terrains:ground",
+                            "type": "minecraft:noise_threshold"
+                          },
+                          "then_run": {
+                            "result_state": {
+                              "Name": "minecraft:stone"
+                            },
+                            "type": "minecraft:block"
+                          },
+                          "type": "minecraft:condition"
+                        },
+                        {
+                          "result_state": {
+                            "Name": "minecraft:dirt"
+                          },
+                          "type": "minecraft:block"
+                        }
+                      ],
+                      "type": "minecraft:sequence"
+                    },
+                    "type": "minecraft:condition"
+                  }
+                ],
+                "type": "minecraft:sequence"
+              },
+              "type": "minecraft:condition"
+            },
+            {
+              "type": "minecraft:condition",
+              "if_true": {
+                "type": "minecraft:biome",
+                "biome_is": [
+                  "terrains:volcano"
+                ]
+              },
+              "then_run": {
+                "type": "minecraft:sequence",
+                "sequence": [
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:stone_depth",
+                      "add_surface_depth": false,
+                      "offset": 0,
+                      "secondary_depth_range": 0,
+                      "surface_type": "floor"
+                    },
+                    "then_run": {
+                      "type": "minecraft:sequence",
+                      "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:steep"
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:tuff"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:not",
+                            "invert": {
+                              "type": "minecraft:y_above",
+                              "add_stone_depth": false,
+                              "anchor": {
+                                "absolute": 65
+                              },
+                              "surface_depth_multiplier": 0
+                            }
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "terrains:black_sand"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:water",
+                            "add_stone_depth": false,
+                            "offset": 0,
+                            "surface_depth_multiplier": 0
+                          },
+                          "then_run": {
+                            "type": "minecraft:sequence",
+                            "sequence": [
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": -0.3,
+                                  "min_threshold": -1.7976931348623157E308,
+                                  "noise": "terrains:ground"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:grass_block",
+                                    "Properties": {
+                                      "snowy": "false"
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": 1.7976931348623157E308,
+                                  "min_threshold": 0.1,
+                                  "noise": "terrains:ground"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "terrains:volcanic_ash"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:block",
+                                "result_state": {
+                                  "Name": "minecraft:coarse_dirt"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "minecraft:block",
+                          "result_state": {
+                            "Name": "terrains:volcanic_ash"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:stone_depth",
+                      "add_surface_depth": true,
+                      "offset": 0,
+                      "secondary_depth_range": 0,
+                      "surface_type": "floor"
+                    },
+                    "then_run": {
+                      "type": "minecraft:block",
+                      "result_state": {
+                        "Name": "minecraft:tuff"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "if_true": {
+                "type": "minecraft:biome",
+                "biome_is": [
+                  "terrains:hot_spring_mesa"
+                ]
+              },
+              "then_run": {
+                "type": "minecraft:sequence",
+                "sequence": [
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:stone_depth",
+                      "add_surface_depth": false,
+                      "offset": 0,
+                      "secondary_depth_range": 0,
+                      "surface_type": "floor"
+                    },
+                    "then_run": {
+                      "type": "minecraft:sequence",
+                      "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:water",
+                            "add_stone_depth": false,
+                            "offset": 0,
+                            "surface_depth_multiplier": 0
+                          },
+                          "then_run": {
+                            "type": "minecraft:sequence",
+                            "sequence": [
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": 1.7976931348623157E308,
+                                  "min_threshold": 0.4,
+                                  "noise": "terrains:ground"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:coarse_dirt"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": -0.5,
+                                  "min_threshold": -1.7976931348623157E308,
+                                  "noise": "terrains:ground"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:gravel"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:block",
+                                "result_state": {
+                                  "Name": "minecraft:grass_block",
+                                  "Properties": {
+                                    "snowy": "false"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "minecraft:block",
+                          "result_state": {
+                            "Name": "minecraft:gravel"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:stone_depth",
+                      "add_surface_depth": true,
+                      "offset": 0,
+                      "secondary_depth_range": 0,
+                      "surface_type": "floor"
+                    },
+                    "then_run": {
+                      "type": "minecraft:block",
+                      "result_state": {
+                        "Name": "minecraft:dirt"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "if_true": {
+                "type": "minecraft:biome",
+                "biome_is": [
+                  "terrains:fjord"
+                ]
+              },
+              "then_run": {
+                "type": "minecraft:sequence",
+                "sequence": [
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:stone_depth",
+                      "add_surface_depth": false,
+                      "offset": 0,
+                      "secondary_depth_range": 0,
+                      "surface_type": "floor"
+                    },
+                    "then_run": {
+                      "type": "minecraft:sequence",
+                      "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:steep"
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:stone"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:water",
+                            "add_stone_depth": false,
+                            "offset": -1,
+                            "surface_depth_multiplier": 0
+                          },
+                          "then_run": {
+                            "type": "minecraft:sequence",
+                            "sequence": [
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:water",
+                                  "add_stone_depth": false,
+                                  "offset": 0,
+                                  "surface_depth_multiplier": 0
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:grass_block",
+                                    "Properties": {
+                                      "snowy": "false"
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:block",
+                                "result_state": {
+                                  "Name": "minecraft:dirt"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "max_threshold": 1.7976931348623157E308,
+                            "min_threshold": 0.25,
+                            "noise": "terrains:ground"
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:sand"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "max_threshold": -0.45,
+                            "min_threshold": -1.7976931348623157E308,
+                            "noise": "terrains:ground"
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:clay"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:block",
+                          "result_state": {
+                            "Name": "minecraft:gravel"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:stone_depth",
+                      "add_surface_depth": true,
+                      "offset": 0,
+                      "secondary_depth_range": 0,
+                      "surface_type": "floor"
+                    },
+                    "then_run": {
+                      "type": "minecraft:sequence",
+                      "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:steep"
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:stone"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:water",
+                            "add_stone_depth": true,
+                            "offset": -6,
+                            "surface_depth_multiplier": -1
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:dirt"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:block",
+                          "result_state": {
+                            "Name": "minecraft:gravel"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "type": "minecraft:condition",
               "if_true": {
                 "type": "minecraft:stone_depth",
@@ -420,12 +1353,10 @@
                     "then_run": {
                       "type": "minecraft:condition",
                       "if_true": {
-                        "type": "minecraft:y_above",
-                        "add_stone_depth": false,
-                        "anchor": {
-                          "absolute": 97
-                        },
-                        "surface_depth_multiplier": 2
+                        "type": "minecraft:noise_threshold",
+                        "max_threshold": 1.7976931348623157E308,
+                        "min_threshold": -0.25,
+                        "noise": "terrains:woodland"
                       },
                       "then_run": {
                         "type": "minecraft:sequence",
@@ -1313,7 +2244,7 @@
                                   "type": "minecraft:noise_threshold",
                                   "max_threshold": 1.7976931348623157E308,
                                   "min_threshold": 0.12121212121212122,
-                                  "noise": "minecraft:surface"
+                                  "noise": "terrains:ground"
                                 },
                                 "then_run": {
                                   "type": "minecraft:block",
@@ -1366,7 +2297,10 @@
                               "if_true": {
                                 "type": "minecraft:biome",
                                 "biome_is": [
-                                  "minecraft:desert"
+                                  "minecraft:desert",
+                                  "terrains:desert_spires",
+                                  "terrains:desert_canyon",
+                                  "terrains:oasis"
                                 ]
                               },
                               "then_run": {
@@ -1431,7 +2365,7 @@
                                   "type": "minecraft:noise_threshold",
                                   "max_threshold": 1.7976931348623157E308,
                                   "min_threshold": 0.21212121212121213,
-                                  "noise": "minecraft:surface"
+                                  "noise": "terrains:ground"
                                 },
                                 "then_run": {
                                   "type": "minecraft:block",
@@ -1446,7 +2380,7 @@
                                   "type": "minecraft:noise_threshold",
                                   "max_threshold": 1.7976931348623157E308,
                                   "min_threshold": -0.06060606060606061,
-                                  "noise": "minecraft:surface"
+                                  "noise": "terrains:ground"
                                 },
                                 "then_run": {
                                   "type": "minecraft:block",
@@ -1475,7 +2409,7 @@
                                   "type": "minecraft:noise_threshold",
                                   "max_threshold": 1.7976931348623157E308,
                                   "min_threshold": 0.24242424242424243,
-                                  "noise": "minecraft:surface"
+                                  "noise": "terrains:ground"
                                 },
                                 "then_run": {
                                   "type": "minecraft:sequence",
@@ -1511,7 +2445,7 @@
                                   "type": "minecraft:noise_threshold",
                                   "max_threshold": 1.7976931348623157E308,
                                   "min_threshold": 0.12121212121212122,
-                                  "noise": "minecraft:surface"
+                                  "noise": "terrains:ground"
                                 },
                                 "then_run": {
                                   "type": "minecraft:block",
@@ -1526,7 +2460,7 @@
                                   "type": "minecraft:noise_threshold",
                                   "max_threshold": 1.7976931348623157E308,
                                   "min_threshold": -0.12121212121212122,
-                                  "noise": "minecraft:surface"
+                                  "noise": "terrains:ground"
                                 },
                                 "then_run": {
                                   "type": "minecraft:sequence",
@@ -1593,8 +2527,35 @@
                           "if_true": {
                             "type": "minecraft:biome",
                             "biome_is": [
+                              "terrains:ancient_forest",
+                              "terrains:ancient_taiga"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:condition",
+                            "if_true": {
+                              "type": "minecraft:noise_threshold",
+                              "max_threshold": 1.7976931348623157E308,
+                              "min_threshold": 0.2,
+                              "noise": "minecraft:surface_secondary"
+                            },
+                            "then_run": {
+                              "type": "minecraft:block",
+                              "result_state": {
+                                "Name": "minecraft:moss_block"
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
                               "minecraft:old_growth_pine_taiga",
-                              "minecraft:old_growth_spruce_taiga"
+                              "minecraft:old_growth_spruce_taiga",
+                              "terrains:ancient_forest",
+                              "terrains:ancient_taiga"
                             ]
                           },
                           "then_run": {
@@ -1606,7 +2567,7 @@
                                   "type": "minecraft:noise_threshold",
                                   "max_threshold": 1.7976931348623157E308,
                                   "min_threshold": 0.21212121212121213,
-                                  "noise": "minecraft:surface"
+                                  "noise": "terrains:ground"
                                 },
                                 "then_run": {
                                   "type": "minecraft:block",
@@ -1621,7 +2582,7 @@
                                   "type": "minecraft:noise_threshold",
                                   "max_threshold": 1.7976931348623157E308,
                                   "min_threshold": -0.11515151515151514,
-                                  "noise": "minecraft:surface"
+                                  "noise": "terrains:ground"
                                 },
                                 "then_run": {
                                   "type": "minecraft:block",
@@ -2089,7 +3050,7 @@
                                   "type": "minecraft:noise_threshold",
                                   "max_threshold": 1.7976931348623157E308,
                                   "min_threshold": 0.12121212121212122,
-                                  "noise": "minecraft:surface"
+                                  "noise": "terrains:ground"
                                 },
                                 "then_run": {
                                   "type": "minecraft:block",
@@ -2142,7 +3103,10 @@
                               "if_true": {
                                 "type": "minecraft:biome",
                                 "biome_is": [
-                                  "minecraft:desert"
+                                  "minecraft:desert",
+                                  "terrains:desert_spires",
+                                  "terrains:desert_canyon",
+                                  "terrains:oasis"
                                 ]
                               },
                               "then_run": {
@@ -2204,7 +3168,7 @@
                               "type": "minecraft:noise_threshold",
                               "max_threshold": 1.7976931348623157E308,
                               "min_threshold": 0.21212121212121213,
-                              "noise": "minecraft:surface"
+                              "noise": "terrains:ground"
                             },
                             "then_run": {
                               "type": "minecraft:block",
@@ -2231,7 +3195,7 @@
                                   "type": "minecraft:noise_threshold",
                                   "max_threshold": 1.7976931348623157E308,
                                   "min_threshold": 0.24242424242424243,
-                                  "noise": "minecraft:surface"
+                                  "noise": "terrains:ground"
                                 },
                                 "then_run": {
                                   "type": "minecraft:sequence",
@@ -2267,7 +3231,7 @@
                                   "type": "minecraft:noise_threshold",
                                   "max_threshold": 1.7976931348623157E308,
                                   "min_threshold": 0.12121212121212122,
-                                  "noise": "minecraft:surface"
+                                  "noise": "terrains:ground"
                                 },
                                 "then_run": {
                                   "type": "minecraft:block",
@@ -2282,7 +3246,7 @@
                                   "type": "minecraft:noise_threshold",
                                   "max_threshold": 1.7976931348623157E308,
                                   "min_threshold": -0.12121212121212122,
-                                  "noise": "minecraft:surface"
+                                  "noise": "terrains:ground"
                                 },
                                 "then_run": {
                                   "type": "minecraft:block",
@@ -2377,7 +3341,10 @@
                     "if_true": {
                       "type": "minecraft:biome",
                       "biome_is": [
-                        "minecraft:desert"
+                        "minecraft:desert",
+                        "terrains:desert_spires",
+                        "terrains:desert_canyon",
+                        "terrains:oasis"
                       ]
                     },
                     "then_run": {

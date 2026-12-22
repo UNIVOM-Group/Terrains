@@ -1,0 +1,19 @@
+{
+  "type": "terrains:dry_wash",
+  "config": {
+    "biomes": "#terrains:wild_desert",
+    "spacing": 420,
+    "width": 3.4,
+    "channel": 90,
+    "presence": -0.25,
+    "replace": "#terrains:wild_desert_ground",
+    "bed": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:gravel"}, "weight": 5}, {"data": {"Name": "minecraft:coarse_dirt"}, "weight": 3}, {"data": {"Name": "minecraft:packed_mud"}, "weight": 2}, {"data": {"Name": "minecraft:sand"}, "weight": 2}]},
+    "bank": {"type": "minecraft:weighted_state_provider", "entries": [{"data": {"Name": "minecraft:coarse_dirt"}, "weight": 4}, {"data": {"Name": "minecraft:sandstone"}, "weight": 1}, {"data": {"Name": "minecraft:sand"}, "weight": 2}]},
+    "plants": [
+      {"feature": "terrains:wild/acacia_bush", "placement": []},
+      {"feature": "terrains:wild/acacia_bush", "placement": []},
+      {"feature": "terrains:wild/dry_tree", "placement": []}
+    ],
+    "plant_chance": 0.5
+  }
+}

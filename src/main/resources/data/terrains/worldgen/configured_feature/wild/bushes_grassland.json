@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:simple_random_selector",
+  "config": {"features": [
+    {"feature": "terrains:wild/oak_bush", "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:would_survive", "state": {"Name": "minecraft:oak_sapling", "Properties": {"stage": "0"}}}}]},
+    {"feature": "terrains:wild/oak_bush", "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:would_survive", "state": {"Name": "minecraft:oak_sapling", "Properties": {"stage": "0"}}}}]},
+    {"feature": "terrains:wild/oak_bush", "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:would_survive", "state": {"Name": "minecraft:oak_sapling", "Properties": {"stage": "0"}}}}]},
+    {"feature": "terrains:wild/birch_bush", "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:would_survive", "state": {"Name": "minecraft:birch_sapling", "Properties": {"stage": "0"}}}}]}
+  ]}
+}

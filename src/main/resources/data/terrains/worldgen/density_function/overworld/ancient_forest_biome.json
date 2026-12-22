@@ -1,0 +1,101 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:cache_2d",
+      "argument": {
+        "type": "minecraft:range_choice",
+        "input": "terrains:overworld/ancient_forest",
+        "min_inclusive": 0.5,
+        "max_exclusive": 100.0,
+        "when_in_range": {
+          "type": "minecraft:range_choice",
+          "input": "terrains:overworld/ridges",
+          "min_inclusive": -0.05,
+          "max_exclusive": 0.05,
+          "when_in_range": 0.0,
+          "when_out_of_range": {
+            "type": "minecraft:range_choice",
+            "input": "terrains:overworld/ridges",
+            "min_inclusive": -0.2667,
+            "max_exclusive": 0.2667,
+            "when_in_range": {
+              "type": "minecraft:range_choice",
+              "input": "terrains:overworld/terrain_erosion",
+              "min_inclusive": 0.05,
+              "max_exclusive": 100.0,
+              "when_in_range": {
+                "type": "minecraft:range_choice",
+                "input": "terrains:overworld/temperature",
+                "min_inclusive": -100.0,
+                "max_exclusive": -0.15000000596046448,
+                "when_in_range": {
+                  "type": "minecraft:range_choice",
+                  "input": "terrains:overworld/ridges",
+                  "min_inclusive": 0.0,
+                  "max_exclusive": 100.0,
+                  "when_in_range": {
+                    "type": "minecraft:range_choice",
+                    "input": "terrains:overworld/vegetation",
+                    "min_inclusive": 0.1,
+                    "max_exclusive": 100.0,
+                    "when_in_range": 0.0,
+                    "when_out_of_range": {
+                      "type": "minecraft:range_choice",
+                      "input": "terrains:overworld/temperature",
+                      "min_inclusive": -100.0,
+                      "max_exclusive": -0.15000000596046448,
+                      "when_in_range": 2.0,
+                      "when_out_of_range": 1.0
+                    }
+                  },
+                  "when_out_of_range": {
+                    "type": "minecraft:range_choice",
+                    "input": "terrains:overworld/temperature",
+                    "min_inclusive": -100.0,
+                    "max_exclusive": -0.15000000596046448,
+                    "when_in_range": 2.0,
+                    "when_out_of_range": 1.0
+                  }
+                },
+                "when_out_of_range": {
+                  "type": "minecraft:range_choice",
+                  "input": "terrains:overworld/vegetation",
+                  "min_inclusive": 0.3,
+                  "max_exclusive": 100.0,
+                  "when_in_range": 0.0,
+                  "when_out_of_range": {
+                    "type": "minecraft:range_choice",
+                    "input": "terrains:overworld/temperature",
+                    "min_inclusive": -100.0,
+                    "max_exclusive": -0.15000000596046448,
+                    "when_in_range": 2.0,
+                    "when_out_of_range": 1.0
+                  }
+                }
+              },
+              "when_out_of_range": {
+                "type": "minecraft:range_choice",
+                "input": "terrains:overworld/temperature",
+                "min_inclusive": -100.0,
+                "max_exclusive": -0.15000000596046448,
+                "when_in_range": 2.0,
+                "when_out_of_range": 1.0
+              }
+            },
+            "when_out_of_range": {
+              "type": "minecraft:range_choice",
+              "input": "terrains:overworld/temperature",
+              "min_inclusive": -100.0,
+              "max_exclusive": -0.15000000596046448,
+              "when_in_range": 2.0,
+              "when_out_of_range": 1.0
+            }
+          }
+        },
+        "when_out_of_range": 0.0
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "type": "terrains:shared",
+  "argument": {
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:cache_2d",
+      "argument": {
+        "type": "minecraft:range_choice",
+        "input": "terrains:overworld/temperature",
+        "min_inclusive": -100.0,
+        "max_exclusive": -0.05000000074505806,
+        "when_in_range": {
+          "type": "terrains:landform",
+          "landform": "glacier",
+          "output": "strength",
+          "noise": "terrains:glacier",
+          "inputs": {
+            "land": {
+              "type": "minecraft:add",
+              "argument1": "terrains:overworld/fjord_land",
+              "argument2": {
+                "type": "minecraft:mul",
+                "argument1": -1.0,
+                "argument2": "terrains:overworld/fjord_cut"
+              }
+            },
+            "temperature": "terrains:overworld/temperature",
+            "erosion": "terrains:overworld/erosion",
+            "avoid": {
+              "type": "minecraft:max",
+              "argument1": "terrains:overworld/volcano_reach",
+              "argument2": {
+                "type": "minecraft:max",
+                "argument1": "terrains:overworld/granite_valley_where",
+                "argument2": "terrains:overworld/lake_shield"
+              }
+            }
+          }
+        },
+        "when_out_of_range": 0.0
+      }
+    }
+  }
+}

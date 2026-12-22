@@ -1,6 +1,7 @@
 package com.mrlacar.terrains.worldgen;
 
 import com.mojang.datafixers.util.Pair;
+import com.mrlacar.terrains.worldgen.caves.CaveTable;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -9,18 +10,6 @@ import net.minecraft.world.level.biome.Climate;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Turns the {@link TerrainsBiomeTable} into the biome source's parameter list. It follows vanilla's
- * {@code OverworldBiomeBuilder} cell by cell (same continentalness, erosion and weirdness slices, same
- * underground biomes), with three changes:
- * <ul>
- *   <li>which biome a cell gets comes from the table's roles instead of vanilla's hardcoded pickers;</li>
- *   <li>erosion 0.05 to 1 (vanilla's bands 4 to 6) is all flat land since phase 1, so vanilla's shattered
- *   (band 5) and swamp (band 6) cells are flat-land cells here; swamps and mangroves are placed along rivers
- *   and coasts by the {@code riverside}, {@code estuary} and {@code beach} roles instead;</li>
- *   <li>the deep dark's erosion limit is the table's, since phase 1 changed how erosion spreads.</li>
- * </ul>
- */
 public final class TerrainsBiomeBuilder {
     private static final Climate.Parameter FULL_RANGE = Climate.Parameter.span(-1.0F, 1.0F);
     private static final Climate.Parameter MUSHROOM_FIELDS = Climate.Parameter.span(-1.2F, -1.05F);
@@ -39,9 +28,7 @@ public final class TerrainsBiomeBuilder {
             Climate.Parameter.span(0.45F, 0.55F),
             Climate.Parameter.span(0.55F, 1.0F)
     };
-    /** Flat land since phase 1: vanilla's erosion bands 4 to 6. */
     private static final Climate.Parameter FLAT_EROSION = Climate.Parameter.span(EROSIONS[4], EROSIONS[6]);
-    /** {@code _rare} replacements apply in weirdness slices starting at or above this. */
     private static final long RARE_WEIRDNESS = Climate.quantizeCoord(0.4F);
 
     private enum Slice { VALLEY, LOW, MID, HIGH, PEAK }
@@ -53,13 +40,66 @@ public final class TerrainsBiomeBuilder {
         this.table = table;
     }
 
-    /** The parameter list of the table, by biome key. */
     public static List<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> build(TerrainsBiomeTable table) {
         TerrainsBiomeBuilder builder = new TerrainsBiomeBuilder(table);
         builder.addOffCoast();
         builder.addInland();
         builder.addUnderground();
+        builder.addLandforms();
+        builder.addCaves();
         return List.copyOf(builder.entries);
+    }
+
+    private void addLandforms() {
+        marker(TerrainLandforms.FJORD_MARKER, TerrainsBiomes.FJORD);
+        marker(TerrainLandforms.VOLCANO_MARKER, TerrainsBiomes.VOLCANO);
+        marker(TerrainLandforms.MESA_MARKER, TerrainsBiomes.HOT_SPRING_MESA);
+        marker(TerrainLandforms.CANYON_MARKER, TerrainsBiomes.DESERT_CANYON);
+        marker(TerrainLandforms.OASIS_MARKER, TerrainsBiomes.OASIS);
+        marker(TerrainLandforms.DESERT_MARKER, Biomes.DESERT);
+        marker(TerrainLandforms.BADLANDS_MARKER, Biomes.BADLANDS);
+        marker(NaturalShape.SHORE_MARKER, Biomes.STONY_SHORE);
+        marker(KarstShape.MARKER, TerrainsBiomes.KARST);
+        marker(GlacierShape.MARKER, TerrainsBiomes.GLACIER);
+        marker(IslandShape.ATOLL_MARKER, TerrainsBiomes.ATOLL);
+        marker(IslandShape.TROPICAL_MARKER, TerrainsBiomes.TROPICAL_ISLES);
+        marker(IslandShape.ROCKY_MARKER, TerrainsBiomes.ROCKY_ISLES);
+        marker(CraterShape.MARKER, TerrainsBiomes.ALIEN_CRATER);
+        marker(CraterShape.BLAST_MARKER, TerrainsBiomes.IMPACT_ZONE);
+        marker(ValleyShape.MARKER, TerrainsBiomes.GRANITE_VALLEY);
+        marker(ShieldShape.MARKER, TerrainsBiomes.LAKE_SHIELD);
+        marker(PaintedShape.MARKER, TerrainsBiomes.PAINTED_HILLS);
+        marker(PaintedShape.HOODOO_MARKER, TerrainsBiomes.HOODOOS);
+        marker(AncientForestShape.FOREST_MARKER, TerrainsBiomes.ANCIENT_FOREST);
+        marker(AncientForestShape.TAIGA_MARKER, TerrainsBiomes.ANCIENT_TAIGA);
+    }
+
+    private void addCaves() {
+        CaveTable caves = CaveTable.get();
+        Climate.Parameter any = Climate.Parameter.span(-2.0F, 2.0F);
+        Climate.Parameter deepDarkErosion = Climate.Parameter.span(-1.0F, table.deepDarkErosionBelow());
+        for (int index = 1; index <= caves.biomes().size(); index++) {
+            float marker = caves.marker(index);
+            Climate.Parameter w = Climate.Parameter.span(marker - CaveTable.MARKER_HALF_WIDTH, marker + CaveTable.MARKER_HALF_WIDTH);
+            ResourceKey<Biome> biome = caves.biome(index);
+            entries.add(Pair.of(Climate.parameters(any, any, any, any, Climate.Parameter.point(0.0F), w, 0.0F), biome));
+            entries.add(Pair.of(Climate.parameters(any, any, any, any, Climate.Parameter.point(1.0F), w, 0.0F), biome));
+            CaveTable.Cavern cavern = caves.caverns().get(index);
+            if (cavern == null) {
+                entries.add(Pair.of(Climate.parameters(FULL_RANGE, FULL_RANGE, Climate.Parameter.span(0.8F, 1.0F), FULL_RANGE, Climate.Parameter.span(0.2F, 0.9F), w, 0.0F),
+                        Biomes.DRIPSTONE_CAVES));
+                entries.add(Pair.of(Climate.parameters(FULL_RANGE, Climate.Parameter.span(0.7F, 1.0F), FULL_RANGE, FULL_RANGE, Climate.Parameter.span(0.2F, 0.9F), w, 0.0F),
+                        Biomes.LUSH_CAVES));
+            }
+            if (cavern == null || !cavern.dry()) {
+                entries.add(Pair.of(Climate.parameters(FULL_RANGE, FULL_RANGE, FULL_RANGE, deepDarkErosion, Climate.Parameter.point(1.1F), w, 0.0F), Biomes.DEEP_DARK));
+            }
+        }
+    }
+
+    private void marker(float marker, ResourceKey<Biome> biome) {
+        Climate.Parameter zero = Climate.Parameter.point(0.0F);
+        entries.add(Pair.of(Climate.parameters(zero, zero, zero, zero, zero, Climate.Parameter.span(marker - 1.4F, marker + 1.4F), 0.0F), biome));
     }
 
     private void addOffCoast() {
@@ -71,7 +111,6 @@ public final class TerrainsBiomeBuilder {
         }
     }
 
-    /** Vanilla's weirdness slices, from -1 to 1. */
     private void addInland() {
         slice(Slice.MID, Climate.Parameter.span(-1.0F, -0.93333334F));
         slice(Slice.HIGH, Climate.Parameter.span(-0.93333334F, -0.7666667F));
@@ -92,11 +131,9 @@ public final class TerrainsBiomeBuilder {
         for (TerrainsBiomeTable.Row row : table.rows()) {
             Climate.Parameter t = temperature(row);
             if (slice == Slice.LOW || slice == Slice.MID) {
-                // Rocky coasts: vanilla's stony shore, by row since it gets snow on high cliffs.
                 surface(t, FULL_RANGE, COAST, Climate.Parameter.span(EROSIONS[0], EROSIONS[2]), w, row.shore());
             }
             if (slice == Slice.VALLEY) {
-                // Rivers everywhere but in far-inland mountains, as in vanilla (whose swamps in band 6 are riversides here).
                 surface(t, FULL_RANGE, Climate.Parameter.span(COAST, NEAR_INLAND), Climate.Parameter.span(EROSIONS[0], EROSIONS[1]), w, row.river());
                 surface(t, FULL_RANGE, Climate.Parameter.span(COAST, FAR_INLAND), Climate.Parameter.span(EROSIONS[2], EROSIONS[6]), w, row.river());
             }
@@ -149,10 +186,6 @@ public final class TerrainsBiomeBuilder {
         }
     }
 
-    /**
-     * Flat land (erosion 0.05 to 1). The low slice lines the rivers: its inland cells are river banks. Coasts get
-     * beaches where vanilla has them (low slice, and the mid slice's negative half).
-     */
     private void addFlat(Slice slice, Cells c) {
         boolean beach = slice == Slice.LOW || slice == Slice.MID && c.w.max() < 0L;
         c.add(COAST, FLAT_EROSION, beach ? "beach" : "flat");
@@ -173,7 +206,6 @@ public final class TerrainsBiomeBuilder {
                 Climate.Parameter.point(1.1F), FULL_RANGE, 0.0F), Biomes.DEEP_DARK));
     }
 
-    /** One humidity column of one temperature row, in one weirdness slice. */
     private final class Cells {
         final TerrainsBiomeTable.Row row;
         final int column;
@@ -189,7 +221,6 @@ public final class TerrainsBiomeBuilder {
             this.w = w;
         }
 
-        /** The biome of a role here, or null where the role leaves the cell empty (riverside, estuary). */
         ResourceKey<Biome> pick(String role) {
             TerrainsBiomeTable.Cell cell = row.cell(role, column);
             if (cell == null) {
@@ -217,7 +248,6 @@ public final class TerrainsBiomeBuilder {
         return biome != null ? biome : fallback;
     }
 
-    /** Surface biomes are placed at depth 0 and 1, like vanilla's. */
     private void surface(Climate.Parameter temperature, Climate.Parameter humidity, Climate.Parameter continentalness,
                          Climate.Parameter erosion, Climate.Parameter weirdness, ResourceKey<Biome> biome) {
         if (biome == null) {

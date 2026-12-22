@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "terrains:coral_sand",
+    "terrains:black_sand"
+  ]
+}

@@ -10,38 +10,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Terrain shape of the Terrains Default overworld (phase 1).
- *
- * <p>The game reads the terrain from density-function JSON under {@code data/terrains/worldgen}. This class is
- * where that JSON comes from: {@code TerrainShapeGenerator} (Gradle task {@code runTerrainsGenerate}) reads
- * vanilla 1.20.1's functions, applies the changes below and writes the files. To change the terrain, change the
- * numbers here and run the task again; do not edit the generated files by hand.
- *
- * <p>What differs from vanilla. Everything else stays vanilla: oceans, coastlines, where rivers run, river beds,
- * the shape of mountains and plateaus, caves below the surface.
- * <ul>
- *   <li><b>Erosion</b> decides whether land is mountains, hills or flat. It uses a smoother noise
- *   ({@code terrains:erosion}: the two finest octaves removed) drawn 2.5 times larger, remapped so that land is
- *   20 % mountains, 20 % hills and plateaus and 60 % flat, while each band keeps vanilla's spread of values. The
- *   biome source reads the same erosion, so biomes follow the terrain.</li>
- *   <li><b>Flat land</b> (erosion above {@value #FLAT}) gets its own height profile in place of vanilla's swamp
- *   hollows, shattered patches and bumps: 3 to 6 blocks above sea level, rising about one block from the rivers
- *   to the middle ground between them, with river banks about 20 to 40 blocks wide. The profile is planned in
- *   ground heights and converted with {@link #baseFor}, which undoes the way the game's 8-block cells bend
- *   heights.</li>
- *   <li><b>Hills</b> keep vanilla's shapes, but their low ground starts at the plain's height instead of dipping
- *   to sea level, so hills rise out of the plain.</li>
- *   <li><b>Small bumps</b>: the 3D noise behind vanilla's bumps and overhangs is scaled down on flat land.</li>
- *   <li><b>Cave openings</b>: noise cave entrances and noodle caves are held back in the top blocks of flat
- *   land, so far fewer of them break through. Deeper down they are unchanged.</li>
- * </ul>
- *
- * <p>How vanilla's terrain functions work, in short: {@code offset} sets the height of the land, in units of
- * 128 blocks above y 63.5 (0.0 is sea level, 0.03 is about y 67); {@code factor} sets how strongly the 3D noise
- * deforms the land (smaller is rougher); both are splines over continentalness, erosion and ridges
- * ({@code ridges_folded}: -1 at rivers, rising towards 1 halfway between rivers).
- */
 public final class TerrainShape {
     private static final String NS = "terrains:overworld/";
     static final String CONTINENTS = NS + "continents";
@@ -50,128 +18,114 @@ public final class TerrainShape {
     static final String RIDGES_FOLDED = NS + "ridges_folded";
     static final String DEPTH = NS + "depth";
     static final String FLATNESS = NS + "flatness";
+    static final String NOISE_WEIGHT = NS + "noise_weight";
     static final String BASE_3D_NOISE = NS + "base_3d_noise";
     static final String SURFACE_SHIELD = NS + "caves/surface_shield";
     private static final float EPSILON = 1.0e-4f;
 
-    // ----------------------------------------------------------------------------------------------------------
-    // Erosion
-
-    /** Noise of the erosion: vanilla's octaves 1/512 and 1/256, without its finer 1/64 and 1/32 octaves. */
     public static final int EROSION_FIRST_OCTAVE = -9;
     public static final double[] EROSION_AMPLITUDES = {1.0, 1.0, 0.0, 0.0, 0.0};
-    /** Vanilla draws erosion at 0.25: 2.5 times larger features. */
     public static final double EROSION_XZ_SCALE = 0.1;
 
-    /** Share of land in each erosion band; flat land is the rest. */
     public static final double MOUNTAIN_SHARE = 0.20;
-    public static final double HILL_SHARE = 0.20;
-    /** Vanilla's erosion bands: below this, mountains (vanilla bands E0 and E1). */
+    public static final double HILL_SHARE = 0.30;
     public static final float MOUNTAINS_BELOW = -0.375f;
-    /** From this erosion up, flat land (vanilla bands E4 to E6); in between, hills and plateaus (E2 and E3). */
     public static final float FLAT_FROM = 0.05f;
-    /** Points of the erosion remap, as shares of the noise's values. */
     static final double[] REMAP_QUANTILES = {0.001, 0.005, 0.02, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4,
             0.45, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.98, 0.995, 0.999};
 
-    // ----------------------------------------------------------------------------------------------------------
-    // Height of the land (offset)
-
-    /** Vanilla's offset spline has its coast points at continentalness -0.16 and -0.15; inland points follow. */
     static final float COAST_UNTIL = -0.15f;
-    /** Erosion of vanilla's hill shapes, which are kept (with raised low ground). */
     static final float HILLS = -0.1f;
-    /** Erosion from which land is fully flat; between {@link #HILLS} and this, hills fade into the plain. */
     public static final float FLAT = 0.1f;
-    /** Vanilla's flattest land shape before its swamp hollows: source of the coast, the river beds and river widths. */
     static final float VANILLA_PLAINS = 0.2f;
 
-    /**
-     * Base height of flat beaches. Vanilla's (offset 0, base y 63.52) and this one both give top block y 63, but
-     * this one lies just below the cell corner at y 64: the rise from the beach to the plain then starts right away
-     * and stays even, instead of a shelf at y 63 followed by a short steep bluff.
-     */
     static final double BEACH_BASE = 63.85;
 
-    /**
-     * Ground surface at a river's water edge. The top solid block is the surface rounded up, minus one: here y 61,
-     * so the river's water (up to y 62) starts. Flat land reaches it where vanilla's flattest land does, so rivers
-     * keep vanilla's width.
-     */
     static final double WATER_EDGE_SURFACE = 62.0;
-    /** Ridges value where the river bank reaches the plain: about 20 to 40 blocks from the water. */
     static final float BANK_TOP_RIDGES = -0.15f;
-    /** Profile points on the bank (one more is added where the bank passes y 64, a cell corner). */
     private static final int BANK_POINTS = 8;
-    /** Profile points on the plain. */
     private static final int PLAIN_POINTS = 4;
 
-    /**
-     * Ground surface of flat land, per continentalness point of vanilla's offset spline (near, mid and far inland):
-     * {continentalness, surface at the bank top, surface halfway between rivers}. 66.4 means top block y 66. The
-     * land rises a little towards the middle of continents.
-     */
     static final float[][] PLAIN_SURFACES = {
-            {-0.1f, 66.4f, 67.5f},
-            {0.25f, 67.6f, 68.7f},
-            {1.0f, 68.4f, 69.6f},
+            {-0.1f, 67.35f, 67.6f},
+            {0.25f, 67.45f, 67.7f},
+            {1.0f, 67.5f, 67.75f},
     };
 
-    // ----------------------------------------------------------------------------------------------------------
-    // From density to ground
+    static final float[][] SEA_FLOOR = {
+            {-1.10f, 71.03f},
+            {-1.06f, 54f},
+            {-1.02f, 32f},
+            {-0.98f, 15f},
+            {-0.94f, 6f},
+            {-0.89f, 1.5f},
+            {-0.82f, 0.5f},
+            {-0.73f, 1.5f},
+            {-0.65f, 3.5f},
+            {-0.58f, 8.5f},
+            {-0.52f, 14.5f},
+            {-0.46f, 22.5f},
+            {-0.41f, 29.5f},
+            {-0.36f, 37f},
+            {-0.31f, 44.5f},
+            {-0.27f, 50f},
+            {-0.24f, 53.5f},
+            {-0.21f, 56.5f},
+            {-0.18f, 59f},
+    };
+    static final float ISLAND_OFFSET = 0.044f;
+    static final float SEA_POINT_STEP = 0.02f;
+    static final float SEA_CHANNEL_BASE = 43f;
+    static final float COAST_RIVER_BASE = 44.3f;
+    static final float SEA_CHANNEL_EDGE = -0.4f;
 
-    /** Offset 0 puts the base height at y 63.52: depth = 1.5 - (y + 64) / 128 + offset - 0.50375 is 0 there. */
+    static final float[][] SEA_NOISE = {
+            {-0.42f, 1f},
+            {-0.30f, 0.55f},
+            {-0.19f, 0.35f},
+            {-0.16f, 1f},
+    };
+
     private static final double BASE_AT_ZERO_OFFSET = 63.52;
-    /** Height of the noise cells; their corners lie at multiples of 8 (the world starts at y -64). */
     private static final int CELL_HEIGHT = 8;
 
-    // ----------------------------------------------------------------------------------------------------------
-    // Roughness (factor) and small bumps
-
-    /** Vanilla's factor points up to this erosion are kept; flat land uses vanilla's plain value without patches. */
     static final float FACTOR_KEPT_UNTIL = 0.03f;
-    /** Weight of the 3D noise on fully flat land (vanilla: 1). */
-    public static final float FLAT_NOISE_WEIGHT = 0.15f;
+    public static final float FLAT_NOISE_WEIGHT = 0.07f;
+    static final float HILL_FACTOR_MIN = 4.6f;
+    static final float ROCKY_ROUGHNESS = 0.8f;
 
-    // ----------------------------------------------------------------------------------------------------------
-    // Cave openings on flat land
-
-    /** Depth (in units of 128 blocks below the terrain's base surface) down to which the shield is full. */
     static final float SHIELD_FULL_DEPTH = 10 / 128f;
-    /** Depth from which the shield is gone and caves are vanilla. */
     static final float SHIELD_ZERO_DEPTH = 22 / 128f;
-    /** Added to the cave-entrance function (carves where it is below 0) at full shield. */
     public static final float ENTRANCE_SHIELD = 0.05f;
-    /** Added to the noodle-cave function (carves where it is below 0) at full shield. */
     public static final float NOODLE_SHIELD = 0.025f;
+    static final float VOLCANO_SHIELD = 7.5f;
+    static final float ISLAND_SHIELD = 20f;
 
     private TerrainShape() {
     }
 
-    /** Vanilla functions the generated ones are built from, as read from vanilla's data. */
-    public record Vanilla(JsonObject offset, JsonObject factor, JsonObject slopedCheese, JsonObject entrances, JsonObject noodle) {
+    public record Vanilla(JsonObject offset, JsonObject factor, JsonObject jaggedness, JsonObject slopedCheese, JsonObject entrances, JsonObject noodle) {
     }
 
-    /**
-     * Every generated file, by path under {@code data/terrains/worldgen/}.
-     */
-    public static Map<String, JsonElement> files(Vanilla vanilla, ErosionRemap remap) {
+    public static Map<String, JsonElement> files(Vanilla vanilla, ErosionRemap remap, FlatRelief.Quantiles relief) {
         Map<String, JsonElement> files = new LinkedHashMap<>();
         files.put("noise/erosion.json", erosionNoiseParameters());
         files.put("density_function/overworld/erosion_noise.json", erosionNoise());
         files.put("density_function/overworld/erosion.json", erosion(remap));
-        files.put("density_function/overworld/offset.json", offset(vanilla.offset()));
-        files.put("density_function/overworld/factor.json", factor(vanilla.factor()));
+        files.put("density_function/overworld/land_offset.json", terrainCoordinates(offset(vanilla.offset())));
+        files.put("density_function/overworld/base_factor.json", factor(vanilla.factor()));
+        files.put("density_function/overworld/base_jaggedness.json", renamed(vanilla.jaggedness()));
         files.put("density_function/overworld/flatness.json", flatness());
+        files.put("density_function/overworld/noise_weight.json", noiseWeight());
         files.put("density_function/overworld/sloped_cheese.json", slopedCheese(vanilla.slopedCheese()));
         files.put("density_function/overworld/caves/surface_shield.json", surfaceShield());
         files.put("density_function/overworld/caves/entrances.json", entrances(vanilla.entrances()));
         files.put("density_function/overworld/caves/noodle.json", noodle(vanilla.noodle()));
+        files.putAll(NaturalShape.files());
+        files.putAll(FlatRelief.files(relief));
+        files.putAll(TerrainLandforms.files());
         return files;
     }
-
-    // ----------------------------------------------------------------------------------------------------------
-    // Erosion
 
     public static JsonObject erosionNoiseParameters() {
         JsonArray amplitudes = new JsonArray();
@@ -184,7 +138,6 @@ public final class TerrainShape {
         return noise;
     }
 
-    /** The erosion noise before the remap. */
     public static JsonObject erosionNoise() {
         JsonObject function = new JsonObject();
         function.addProperty("type", "minecraft:shifted_noise");
@@ -205,14 +158,6 @@ public final class TerrainShape {
         return flatCache(splineFunction(spline(EROSION_NOISE, points)));
     }
 
-    /**
-     * The erosion remap: maps the new noise's values onto vanilla's erosion scale so that the shares of the three
-     * bands are {@link #MOUNTAIN_SHARE}, {@link #HILL_SHARE} and the rest, and inside each band the values spread
-     * like vanilla's.
-     *
-     * @param vanillaSorted sampled values of vanilla's erosion, sorted
-     * @param noiseSorted   sampled values of the new erosion noise, sorted
-     */
     public static ErosionRemap erosionRemap(double[] vanillaSorted, double[] noiseSorted) {
         double mountains = fractionBelow(vanillaSorted, MOUNTAINS_BELOW);
         double belowFlat = fractionBelow(vanillaSorted, FLAT_FROM);
@@ -245,16 +190,10 @@ public final class TerrainShape {
         return new ErosionRemap(locations, values, monotoneDerivatives(locations, values), mountains, belowFlat - mountains, 1 - belowFlat);
     }
 
-    /** Shares of the noise's values at the points of the erosion remap. */
     public static double[] remapQuantiles() {
         return REMAP_QUANTILES.clone();
     }
 
-    /**
-     * @param vanillaMountains share of vanilla's erosion values in the mountain band, for the report
-     * @param vanillaHills     the same for hills and plateaus
-     * @param vanillaFlat      the same for flat land
-     */
     public record ErosionRemap(float[] locations, float[] values, float[] derivatives,
                                double vanillaMountains, double vanillaHills, double vanillaFlat) {
         public float apply(double noise) {
@@ -262,29 +201,144 @@ public final class TerrainShape {
         }
     }
 
-    // ----------------------------------------------------------------------------------------------------------
-    // Height of the land
-
     static JsonObject offset(JsonObject vanilla) {
         JsonObject root = renamed(vanilla);
         JsonObject continents = splineOf(root);
+        JsonArray points = new JsonArray();
+        for (JsonObject point : seaFloor().points()) {
+            points.add(point);
+        }
+        for (int row = 0; row < NaturalShape.COAST_SURFACES.length; row++) {
+            JsonObject coast = valueAt(points(continents), COAST_UNTIL).getAsJsonObject().deepCopy();
+            points.add(point(NaturalShape.COAST_SURFACES[row][0], coastOffset(coast, row), 0));
+        }
         for (JsonElement element : continents.getAsJsonArray("points")) {
             JsonObject point = element.getAsJsonObject();
-            if (!point.get("value").isJsonObject()) {
-                continue; // ocean depths: vanilla
-            }
             float continentalness = point.get("location").getAsFloat();
-            JsonObject erosion = point.getAsJsonObject("value");
-            point.add("value", continentalness <= COAST_UNTIL + EPSILON ? coastOffset(erosion) : inlandOffset(erosion, continentalness));
+            if (!point.get("value").isJsonObject() || continentalness <= COAST_UNTIL + EPSILON) {
+                continue;
+            }
+            point.add("value", inlandOffset(point.getAsJsonObject("value"), continentalness));
+            points.add(point);
         }
+        continents.add("points", points);
         return root;
     }
 
-    /**
-     * Coast: vanilla, except on flat land. There the coast no longer sinks into swampy hollows at high erosion, and
-     * its beaches sit at {@link #BEACH_BASE}.
-     */
-    private static JsonObject coastOffset(JsonObject erosion) {
+    private static JsonObject terrainCoordinates(JsonObject function) {
+        JsonElement named = replaceReference(function, CONTINENTS, new JsonPrimitive(NaturalShape.TERRAIN_CONTINENTS));
+        named = replaceReference(named, EROSION, new JsonPrimitive(NaturalShape.TERRAIN_EROSION));
+        return replaceReference(named, RIDGES_FOLDED, new JsonPrimitive(NaturalShape.TERRAIN_RIDGES)).getAsJsonObject();
+    }
+
+    record SeaFloor(List<JsonObject> points, float[] locations, float[] values, float[] derivatives) {
+    }
+
+    static SeaFloor seaFloor() {
+        Profile planned = new Profile();
+        float[] plannedX = new float[SEA_FLOOR.length];
+        float[] plannedY = new float[SEA_FLOOR.length];
+        for (int i = 0; i < SEA_FLOOR.length; i++) {
+            plannedX[i] = SEA_FLOOR[i][0];
+            plannedY[i] = SEA_FLOOR[i][1];
+        }
+        float[] plannedSlopes = monotoneDerivatives(plannedX, plannedY);
+        for (int i = 0; i < SEA_FLOOR.length; i++) {
+            planned.add(plannedX[i], plannedY[i], plannedSlopes[i]);
+        }
+
+        List<Float> xs = new ArrayList<>();
+        float first = plannedX[0];
+        float last = plannedX[plannedX.length - 1];
+        for (int i = 0; first + i * SEA_POINT_STEP < last - SEA_POINT_STEP / 2; i++) {
+            xs.add(round(first + i * SEA_POINT_STEP));
+        }
+        xs.add(last);
+        for (int i = 0; i + 1 < plannedX.length; i++) {
+            float from = Math.min(plannedY[i], plannedY[i + 1]);
+            float to = Math.max(plannedY[i], plannedY[i + 1]);
+            for (int corner = (int) Math.ceil(from / CELL_HEIGHT) * CELL_HEIGHT; corner < to; corner += CELL_HEIGHT) {
+                if (corner <= from) {
+                    continue;
+                }
+                float low = plannedX[i];
+                float high = plannedX[i + 1];
+                boolean rising = plannedY[i + 1] > plannedY[i];
+                for (int k = 0; k < 40; k++) {
+                    float middle = (low + high) / 2;
+                    if ((planned.valueAt(middle) < corner) == rising) {
+                        low = middle;
+                    } else {
+                        high = middle;
+                    }
+                }
+                float x = round((low + high) / 2);
+                xs.removeIf(other -> other != first && other != last && Math.abs(other - x) < SEA_POINT_STEP / 4);
+                xs.add(x);
+            }
+        }
+        xs.sort(Float::compare);
+
+        int n = xs.size();
+        float[] locations = new float[n];
+        float[] values = new float[n];
+        float[] bases = new float[n];
+        for (int i = 0; i < n; i++) {
+            locations[i] = xs.get(i);
+            bases[i] = (float) baseFor(planned.valueAt(locations[i]));
+            values[i] = i == 0 ? ISLAND_OFFSET : round(offsetFor(bases[i]));
+        }
+        float[] derivatives = monotoneDerivatives(locations, values);
+        derivatives[0] = 0;
+        float toCoast = (offsetFor(BEACH_BASE) - values[n - 1]) / (COAST_UNTIL - 0.01f - locations[n - 1]);
+        float before = (values[n - 1] - values[n - 2]) / (locations[n - 1] - locations[n - 2]);
+        derivatives[n - 1] = round(2 * before * toCoast / (before + toCoast));
+
+        List<JsonObject> points = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            float channel = COAST_RIVER_BASE + (SEA_CHANNEL_BASE - COAST_RIVER_BASE) * channelShare(locations[i]);
+            if (bases[i] > channel + 1) {
+                points.add(point(locations[i], channelProfile(channel, bases[i]).json(RIDGES_FOLDED), derivatives[i]));
+            } else {
+                points.add(point(locations[i], values[i], derivatives[i]));
+            }
+        }
+        return new SeaFloor(points, locations, values, derivatives);
+    }
+
+    public static String seaFloorReport() {
+        SeaFloor floor = seaFloor();
+        StringBuilder out = new StringBuilder(String.format(java.util.Locale.ROOT, "  %d spline points%n", floor.points().size()));
+        out.append("  contin.   offset   base y  surface  top block  water depth\n");
+        for (int i = 0; i <= 47; i++) {
+            float continentalness = round(-1.12f + i * 0.02f);
+            float offset = hermite(floor.locations(), floor.values(), floor.derivatives(), continentalness);
+            double base = BASE_AT_ZERO_OFFSET + 128 * offset;
+            double surface = surfaceFor(base);
+            int top = (int) Math.ceil(surface) - 1;
+            out.append(String.format(java.util.Locale.ROOT, "  %6.2f  %8.4f  %7.2f  %7.2f  %9d  %11d%n", continentalness, offset, base, surface,
+                    top, 62 - top));
+        }
+        return out.toString();
+    }
+
+    private static float channelShare(float continentalness) {
+        float coast = COAST_UNTIL - 0.01f;
+        float deepest = SEA_FLOOR[SEA_FLOOR.length - 1][0] - 0.12f;
+        return Math.max(0, Math.min(1, (coast - continentalness) / (coast - deepest)));
+    }
+
+    private static Profile channelProfile(float channelBase, float shelfBase) {
+        float bed = round(offsetFor(channelBase));
+        float shelf = round(offsetFor(shelfBase));
+        float mean = (shelf - bed) / (SEA_CHANNEL_EDGE + 1);
+        Profile profile = new Profile();
+        profile.add(-1, bed, round(Math.min(0.5f, 2 * mean)));
+        profile.add(SEA_CHANNEL_EDGE, shelf, 0);
+        return profile;
+    }
+
+    private static JsonObject coastOffset(JsonObject erosion, int row) {
         List<JsonObject> points = points(erosion);
         JsonArray kept = new JsonArray();
         for (JsonObject point : points) {
@@ -292,50 +346,43 @@ public final class TerrainShape {
                 kept.add(point);
             }
         }
-        JsonObject beach = valueAt(points, VANILLA_PLAINS).getAsJsonObject().deepCopy();
-        for (JsonElement element : beach.getAsJsonArray("points")) {
-            JsonObject point = element.getAsJsonObject();
-            if (point.get("value").isJsonPrimitive() && point.get("value").getAsFloat() == 0) {
-                point.addProperty("value", round(offsetFor(BEACH_BASE)));
-            }
-        }
-        kept.add(point(FLAT, beach, 0));
+        kept.add(point(FLAT, NaturalShape.coastTypes(row), 0));
         return spline(EROSION, kept);
     }
 
-    /** Inland: vanilla mountains and plateaus, hills with raised low ground, then the flat profile. */
     private static JsonObject inlandOffset(JsonObject erosion, float continentalness) {
         List<JsonObject> points = points(erosion);
-        Profile flat = flatProfile(Profile.of(valueAt(points, VANILLA_PLAINS).getAsJsonObject()), continentalness);
+        Profile plains = Profile.of(valueAt(points, VANILLA_PLAINS).getAsJsonObject());
+        Profile flat = flatProfile(plains, continentalness);
+        float[] plain = plainSurfaces(continentalness);
+        float edge = waterEdge(plains);
+        Profile gentle = NaturalShape.bank(NaturalShape.GENTLE_BANK, flat, edge, plain);
+        Profile steep = NaturalShape.bank(NaturalShape.STEEP_BANK, flat, edge, plain);
+        Profile bluff = NaturalShape.bank(NaturalShape.BLUFF_BANK, flat, edge, plain);
         JsonArray kept = new JsonArray();
         for (JsonObject point : points) {
             if (location(point) < HILLS - EPSILON) {
                 kept.add(point);
             }
         }
-        kept.add(point(HILLS, raisedHills(valueAt(points, HILLS).getAsJsonObject(), flat).json(RIDGES_FOLDED), 0));
-        kept.add(point(FLAT, flat.json(RIDGES_FOLDED), 0));
+        kept.add(point(HILLS, NaturalShape.bankTypes(profile -> NaturalShape.gentleHills(profile, continentalness).json(RIDGES_FOLDED), gentle, flat, steep, bluff), 0));
+        kept.add(point(FLAT, NaturalShape.bankTypes(profile -> profile.json(RIDGES_FOLDED), gentle, flat, steep, bluff), 0));
         return spline(EROSION, kept);
     }
 
-    /**
-     * Height of flat land across the ridges value: vanilla's river bed and water edge, then a bank of nearly even
-     * slope up to the plain, then the plain rising gently to the middle ground between rivers. The points are set by
-     * ground surface and converted to base heights ({@link #baseFor}), so the slope comes out as planned.
-     *
-     * @param vanillaPlains vanilla's flattest land profile at this continentalness
-     */
+    private static float waterEdge(Profile vanillaPlains) {
+        return vanillaPlains.locationOf(offsetFor(baseFor(WATER_EDGE_SURFACE)), -1, BANK_TOP_RIDGES);
+    }
+
     static Profile flatProfile(Profile vanillaPlains, float continentalness) {
         float[] plain = plainSurfaces(continentalness);
-        float edge = vanillaPlains.locationOf(offsetFor(baseFor(WATER_EDGE_SURFACE)), -1, BANK_TOP_RIDGES);
+        float edge = waterEdge(vanillaPlains);
         double rise = plain[0] - WATER_EDGE_SURFACE;
 
         List<Double> bank = new ArrayList<>();
         for (int i = 0; i <= BANK_POINTS; i++) {
             bank.add(i / (double) BANK_POINTS);
         }
-        // Below y 64 a cell corner raises the base height 4 times faster than the surface, above it 4 times
-        // slower: that kink needs a point of its own.
         double corner = (64 - WATER_EDGE_SURFACE) / rise;
         if (corner > 0 && corner < 1) {
             double tau = inverseBankEase(corner);
@@ -363,7 +410,6 @@ public final class TerrainShape {
             values[i] = round(offsetFor(baseFor(surfaces.get(i - 1)[1])));
         }
         float[] derivatives = monotoneDerivatives(locations, values);
-        // vanilla's slope at the river's middle, limited so that the bed rises steadily to the water edge
         float bedSlope = (values[1] - values[0]) / (locations[1] - locations[0]);
         derivatives[0] = round(Math.min(vanillaPlains.derivatives.get(0), 3 * bedSlope));
 
@@ -374,7 +420,6 @@ public final class TerrainShape {
         return profile;
     }
 
-    /** Share of the bank's rise reached at {@code tau} (0 at the water, 1 at the bank top): a little steeper near the water. */
     private static double bankEase(double tau) {
         return 1.2 * tau - 0.2 * tau * tau;
     }
@@ -383,10 +428,6 @@ public final class TerrainShape {
         return (1.2 - Math.sqrt(1.44 - 0.8 * share)) / 0.4;
     }
 
-    /**
-     * The flat-land profile of each inland continentalness point, sampled across the ridges value, for the
-     * generator's report: offset, base height, the ground surface it gives and the top solid block.
-     */
     public static String flatProfileReport(JsonObject vanillaOffset) {
         StringBuilder out = new StringBuilder();
         for (JsonElement element : splineOf(renamed(vanillaOffset)).getAsJsonArray("points")) {
@@ -410,33 +451,6 @@ public final class TerrainShape {
         return out.toString();
     }
 
-    /** Vanilla's hill profile, but never below the plain: rivers and banks as on flat land, hills above. */
-    static Profile raisedHills(JsonObject vanillaHills, Profile flat) {
-        Profile profile = new Profile();
-        for (int i = 0; i < flat.size(); i++) {
-            if (flat.locations.get(i) <= BANK_TOP_RIDGES + EPSILON) {
-                profile.add(flat.locations.get(i), flat.values.get(i), flat.derivatives.get(i));
-            }
-        }
-        for (JsonObject point : points(vanillaHills)) {
-            float ridges = location(point);
-            if (ridges < -EPSILON) {
-                continue;
-            }
-            if (!point.get("value").isJsonPrimitive()) {
-                throw new IllegalStateException("Expected a plain number in vanilla's hill profile at ridges " + ridges);
-            }
-            float vanilla = point.get("value").getAsFloat();
-            float plain = flat.valueAt(ridges);
-            if (vanilla >= plain) {
-                profile.add(ridges, vanilla, point.get("derivative").getAsFloat());
-            } else {
-                profile.add(ridges, plain, flat.derivativeAt(ridges));
-            }
-        }
-        return profile;
-    }
-
     static float[] plainSurfaces(float continentalness) {
         if (continentalness <= PLAIN_SURFACES[0][0]) {
             return new float[]{PLAIN_SURFACES[0][1], PLAIN_SURFACES[0][2]};
@@ -452,34 +466,27 @@ public final class TerrainShape {
         return new float[]{last[1], last[2]};
     }
 
-    /** Offset that puts the base height (where the density without 3D noise crosses 0) at {@code base}. */
     static float offsetFor(double base) {
         return (float) ((base - BASE_AT_ZERO_OFFSET) / 128);
     }
 
-    /**
-     * Ground surface for a base height. The game computes the density at the corners of 8-block-tall cells and
-     * interpolates linearly in between. Below the base height the density rises 4 times faster than it falls above
-     * it ({@code quarter_negative} in {@code sloped_cheese}), so the surface ends up above the base height, by up to
-     * 2.7 blocks, and slopes come out up to 4 times steeper just above a cell corner and 4 times gentler just below.
-     */
     public static double surfaceFor(double base) {
         double bottom = Math.floor(base / CELL_HEIGHT) * CELL_HEIGHT;
         double u = base - bottom;
         return bottom + 4.0 * CELL_HEIGHT * u / (3 * u + CELL_HEIGHT);
     }
 
-    /** Base height that puts the ground surface at {@code surface}: the inverse of {@link #surfaceFor}. */
     public static double baseFor(double surface) {
         double bottom = Math.floor(surface / CELL_HEIGHT) * CELL_HEIGHT;
         double v = surface - bottom;
         return bottom + CELL_HEIGHT * v / (4.0 * CELL_HEIGHT - 3 * v);
     }
 
-    // ----------------------------------------------------------------------------------------------------------
-    // Roughness and bumps
+    public static double liftTowards(double base, double target, double strength) {
+        double surface = surfaceFor(base);
+        return (baseFor(surface + strength * (target - surface)) - base) / 128;
+    }
 
-    /** Vanilla's factor for mountains and hills; on flat land vanilla's plain value without shattered patches. */
     static JsonObject factor(JsonObject vanilla) {
         JsonObject root = renamed(vanilla);
         JsonObject continents = splineOf(root);
@@ -497,41 +504,57 @@ public final class TerrainShape {
             JsonArray kept = new JsonArray();
             for (JsonObject erosionPoint : points) {
                 if (location(erosionPoint) <= FACTOR_KEPT_UNTIL + EPSILON) {
+                    if (Math.abs(location(erosionPoint) - HILLS) < EPSILON) {
+                        raise(erosionPoint.get("value"), HILL_FACTOR_MIN);
+                    }
                     kept.add(erosionPoint);
                 }
             }
             kept.add(point(FLAT, last.getAsFloat(), 0));
             point.add("value", spline(EROSION, kept));
         }
-        return root;
+        return replaceReference(root, EROSION, new JsonPrimitive(NaturalShape.TERRAIN_EROSION)).getAsJsonObject();
     }
 
-    /** 0 on mountains, hills and the sea, 1 on fully flat land; smooth in between. */
+    private static void raise(JsonElement spline, float least) {
+        for (JsonObject point : points(spline.getAsJsonObject())) {
+            if (point.get("value").isJsonPrimitive() && point.get("value").getAsFloat() < least) {
+                point.addProperty("value", least);
+            }
+        }
+    }
+
     static JsonObject flatness() {
         JsonArray byErosion = new JsonArray();
         byErosion.add(point(HILLS, 0, 0));
         byErosion.add(point(FLAT, 1, 0));
         JsonArray byContinentalness = new JsonArray();
         byContinentalness.add(point(-0.19f, 0, 0));
-        byContinentalness.add(point(-0.16f, spline(EROSION, byErosion), 0));
-        return flatCache(cache2d(splineFunction(spline(CONTINENTS, byContinentalness))));
+        byContinentalness.add(point(-0.16f, spline(NaturalShape.TERRAIN_EROSION, byErosion), 0));
+        JsonObject flat = splineFunction(spline(NaturalShape.TERRAIN_CONTINENTS, byContinentalness));
+        return flatCache(cache2d(mul(flat, add(1.0f, mul(-ROCKY_ROUGHNESS, NaturalShape.rockyCoast())))));
     }
 
-    /** Vanilla's terrain density, with the 3D noise scaled down on flat land. */
+    static JsonObject noiseWeight() {
+        JsonArray bySea = new JsonArray();
+        for (float[] point : SEA_NOISE) {
+            bySea.add(point(point[0], point[1], 0));
+        }
+        JsonObject land = add(1.0f, mul(-(1 - FLAT_NOISE_WEIGHT), FLATNESS));
+        return flatCache(cache2d(mul(mul(land, splineFunction(spline(NaturalShape.TERRAIN_CONTINENTS, bySea))), TerrainLandforms.noiseWeight())));
+    }
+
     static JsonObject slopedCheese(JsonObject vanilla) {
-        JsonObject weight = add(1.0f, mul(-(1 - FLAT_NOISE_WEIGHT), FLATNESS));
-        return replaceReference(renamed(vanilla), BASE_3D_NOISE, mul(BASE_3D_NOISE, weight)).getAsJsonObject();
+        return KarstShape.towers(replaceReference(renamed(vanilla), BASE_3D_NOISE, mul(BASE_3D_NOISE, NOISE_WEIGHT)).getAsJsonObject());
     }
 
-    // ----------------------------------------------------------------------------------------------------------
-    // Cave openings
-
-    /** 1 near the surface of flat land, fading to 0 between {@link #SHIELD_FULL_DEPTH} and {@link #SHIELD_ZERO_DEPTH}. */
     static JsonObject surfaceShield() {
         JsonArray byDepth = new JsonArray();
         byDepth.add(point(SHIELD_FULL_DEPTH, 1, 0));
         byDepth.add(point(SHIELD_ZERO_DEPTH, 0, 0));
-        return mul(FLATNESS, splineFunction(spline(DEPTH, byDepth)));
+        JsonObject shielded = max(max(max(FLATNESS, mul(VOLCANO_SHIELD, TerrainLandforms.VOLCANO)), mul(KarstShape.SHIELD, max(KarstShape.STRENGTH, max(ValleyShape.STRENGTH, PaintedShape.STRENGTH)))),
+                mul(ISLAND_SHIELD, IslandShape.STRENGTH));
+        return mul(shielded, splineFunction(spline(DEPTH, byDepth)));
     }
 
     static JsonObject entrances(JsonObject vanilla) {
@@ -547,10 +570,6 @@ public final class TerrainShape {
         return add(renamed(vanilla), mul(NOODLE_SHIELD, interpolated(SURFACE_SHIELD)));
     }
 
-    // ----------------------------------------------------------------------------------------------------------
-    // Spline profiles
-
-    /** A one-dimensional spline with plain-number points, evaluated exactly like Minecraft's CubicSpline. */
     static final class Profile {
         final List<Float> locations = new ArrayList<>();
         final List<Float> values = new ArrayList<>();
@@ -565,7 +584,6 @@ public final class TerrainShape {
             derivatives.add(derivative);
         }
 
-        /** A spline of plain-number points read from JSON. */
         static Profile of(JsonObject spline) {
             Profile profile = new Profile();
             for (JsonObject point : points(spline)) {
@@ -581,7 +599,6 @@ public final class TerrainShape {
             return locations.size();
         }
 
-        /** Where this profile, increasing between {@code from} and {@code to}, reaches {@code value}. */
         float locationOf(float value, float from, float to) {
             float low = from;
             float high = to;
@@ -622,7 +639,6 @@ public final class TerrainShape {
         }
     }
 
-    /** Minecraft's CubicSpline evaluation for plain-number points. */
     public static float hermite(float[] locations, float[] values, float[] derivatives, float x) {
         int last = locations.length - 1;
         if (x <= locations[0]) {
@@ -645,7 +661,6 @@ public final class TerrainShape {
         return lerp(t, y0, y1) + t * (1 - t) * lerp(t, a, b);
     }
 
-    /** Derivatives that keep a Hermite spline through increasing points increasing (harmonic mean of slopes). */
     static float[] monotoneDerivatives(float[] x, float[] y) {
         int n = x.length;
         double[] slopes = new double[n - 1];
@@ -661,10 +676,6 @@ public final class TerrainShape {
         return derivatives;
     }
 
-    // ----------------------------------------------------------------------------------------------------------
-    // JSON helpers
-
-    /** Copy of a vanilla function with its references to vanilla's overworld functions pointed at Terrains' copies. */
     static JsonObject renamed(JsonObject vanilla) {
         return rename(vanilla.deepCopy()).getAsJsonObject();
     }
@@ -706,7 +717,6 @@ public final class TerrainShape {
         return element;
     }
 
-    /** The spline (coordinate and points) inside the first {@code minecraft:spline} function. */
     private static JsonObject splineOf(JsonElement element) {
         if (element.isJsonObject()) {
             JsonObject object = element.getAsJsonObject();
@@ -781,6 +791,25 @@ public final class TerrainShape {
         return binary("minecraft:mul", first, second);
     }
 
+    static JsonObject min(Object first, Object second) {
+        return binary("minecraft:min", first, second);
+    }
+
+    static JsonObject max(Object first, Object second) {
+        return binary("minecraft:max", first, second);
+    }
+
+    static JsonObject rangeChoice(Object input, double min, double max, Object inRange, Object outOfRange) {
+        JsonObject function = new JsonObject();
+        function.addProperty("type", "minecraft:range_choice");
+        function.add("input", json(input));
+        function.addProperty("min_inclusive", min);
+        function.addProperty("max_exclusive", max);
+        function.add("when_in_range", json(inRange));
+        function.add("when_out_of_range", json(outOfRange));
+        return function;
+    }
+
     private static JsonObject binary(String type, Object first, Object second) {
         JsonObject function = new JsonObject();
         function.addProperty("type", type);
@@ -823,9 +852,6 @@ public final class TerrainShape {
         }
         throw new IllegalArgumentException("Not a JSON value: " + value);
     }
-
-    // ----------------------------------------------------------------------------------------------------------
-    // Numbers
 
     static float round(double value) {
         return (float) (Math.round(value * 1.0e6) / 1.0e6);

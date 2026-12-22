@@ -1,0 +1,20 @@
+{
+  "category": "redstone",
+  "group": "wooden_door",
+  "key": {
+    "#": {
+      "item": "terrains:palm_planks"
+    }
+  },
+  "pattern": [
+    "##",
+    "##",
+    "##"
+  ],
+  "result": {
+    "count": 3,
+    "item": "terrains:palm_door"
+  },
+  "show_notification": true,
+  "type": "minecraft:crafting_shaped"
+}

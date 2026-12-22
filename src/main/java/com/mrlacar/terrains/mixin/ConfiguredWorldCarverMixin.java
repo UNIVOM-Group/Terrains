@@ -19,10 +19,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.function.Function;
 
-/**
- * Hands vanilla's cave and canyon carvers to the Terrains carving session of the chunk, if it has one (Terrains
- * Default only). Every other carver, and every chunk of other presets and dimensions, carves as in vanilla.
- */
 @Mixin(ConfiguredWorldCarver.class)
 public abstract class ConfiguredWorldCarverMixin {
     @Inject(method = "carve", at = @At("HEAD"), cancellable = true)

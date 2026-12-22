@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "terrains:block/mossy_limestone"
+      },
+      {
+        "model": "terrains:block/mossy_limestone",
+        "y": 90
+      },
+      {
+        "model": "terrains:block/mossy_limestone",
+        "y": 180
+      },
+      {
+        "model": "terrains:block/mossy_limestone",
+        "y": 270
+      }
+    ]
+  }
+}

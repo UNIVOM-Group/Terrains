@@ -1,0 +1,11 @@
+{
+  "feature": "terrains:wild/driftwood",
+  "placement": [
+    {"type": "minecraft:rarity_filter", "chance": 2},
+    {"type": "minecraft:in_square"},
+    {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
+    {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"},
+    {"type": "terrains:biome_in", "biomes": "#terrains:wild_beach"},
+    {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:matching_blocks", "offset": [0, -1, 0], "blocks": ["minecraft:sand", "minecraft:gravel", "minecraft:sandstone", "terrains:black_sand"]}}
+  ]
+}

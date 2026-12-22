@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "terrains:underground_jungle",
+    "minecraft:jungle",
+    "minecraft:sparse_jungle",
+    "minecraft:bamboo_jungle",
+    "terrains:tropical_isles",
+    "terrains:lake_shield"
+  ]
+}
