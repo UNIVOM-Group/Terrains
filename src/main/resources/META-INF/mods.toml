@@ -1,7 +1,7 @@
 modLoader = "javafml"
 loaderVersion = "[47,)"
 issueTrackerURL = "https://github.com/UNIVOM-Group/Terrains/issues/"
-license = "Insert License Here"
+license = "GPL-3.0"
 
 [[mods]]
 modId = "terrains"
